@@ -1,0 +1,21 @@
+# Entorno virtual de Python
+.venv/
+venv/
+
+# Archivos temporales de Python
+__pycache__/
+*.pyc
+*.pyo
+
+# Variables de entorno y claves de API
+.env
+.streamlit/secrets.toml
+
+# Configuración local de VS Code
+.vscode/
+
+# Archivos temporales de pruebas
+.pytest_cache/
+
+# Documentos privados de los estudiantes
+uploads/

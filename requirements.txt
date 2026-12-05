@@ -1,0 +1,9 @@
+streamlit
+sympy
+numpy
+pandas
+plotly
+matplotlib
+pymupdf
+python-dotenv
+pytest
