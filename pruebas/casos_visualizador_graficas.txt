@@ -1,0 +1,159 @@
+NUMLAB — CASOS PARA PROBAR EL VISUALIZADOR DE GRÁFICAS
+======================================================
+
+INSTRUCCIONES
+-------------
+Abre NumLab > Visualizador matemático.
+
+Para función 2D:
+  - Elige «Función 2D».
+  - Copia la expresión en f(x).
+  - Escribe los límites numéricos indicados y pulsa «Graficar».
+
+Para superficie 3D:
+  - Elige «Superficie 3D».
+  - Copia la expresión z=f(x,y).
+  - Escribe el mínimo y máximo común de x e y y pulsa «Generar superficie».
+
+La barra de Plotly debe permitir acercar, alejar, desplazar y restablecer la
+vista. En casos con discontinuidades o dominios restringidos, comprueba que la
+gráfica no una incorrectamente regiones separadas.
+
+
+A. FUNCIONES 2D — 1 a 20
+------------------------
+
+01. f(x): sin(x)        x mínimo: -6.28   x máximo: 6.28
+    Comprobar periodicidad, ceros y etiquetas de los ejes.
+
+02. f(x): cos(x)        x mínimo: -6.28   x máximo: 6.28
+    Comprobar amplitud y período respecto al seno.
+
+03. f(x): x^2           x mínimo: -5      x máximo: 5
+    Parábola con vértice en (0,0).
+
+04. f(x): x^3 - 3*x     x mínimo: -3      x máximo: 3
+    Curva cúbica con tres intersecciones reales con el eje x.
+
+05. f(x): exp(x)        x mínimo: -4      x máximo: 3
+    Crecimiento exponencial; observar la escala vertical.
+
+06. f(x): ln(x)         x mínimo: 0.05    x máximo: 5
+    Dominio positivo y asíntota vertical al acercarse a cero.
+
+07. f(x): sqrt(x)       x mínimo: -2      x máximo: 10
+    Dominio real x>=0; no debe aparecer una curva real para x negativo.
+
+08. f(x): 1/x           x mínimo: -5      x máximo: 5
+    Dos ramas separadas por una discontinuidad en x=0.
+
+09. f(x): tan(x)        x mínimo: -1.4    x máximo: 1.4
+    Revisar crecimiento cerca de las singularidades laterales.
+
+10. f(x): abs(x)        x mínimo: -5      x máximo: 5
+    Gráfica en V con vértice en el origen.
+
+11. f(x): sin(x)/x      x mínimo: -10     x máximo: 10
+    Oscilación amortiguada y punto singular removible en x=0.
+
+12. f(x): x^4 - 4*x^2   x mínimo: -3      x máximo: 3
+    Función par con dos mínimos locales.
+
+13. f(x): (x^2-1)/(x-1) x mínimo: -3     x máximo: 3
+    Identificar el hueco en x=1 si la evaluación numérica conserva la singularidad.
+
+14. f(x): exp(-x^2)    x mínimo: -4      x máximo: 4
+    Campana simétrica con máximo en x=0.
+
+15. f(x): sin(3*x)     x mínimo: -6      x máximo: 6
+    Comparar frecuencia con el caso 01.
+
+16. f(x): ln(x^2+1)    x mínimo: -5      x máximo: 5
+    Función par, definida en todo el intervalo real.
+
+17. f(x): sqrt(x^2+1)  x mínimo: -5      x máximo: 5
+    Curva par sin valores indefinidos.
+
+18. f(x): x^2 - 4      x mínimo: -4      x máximo: 4
+    Parábola que cruza el eje x en -2 y 2.
+
+19. f(x): 2*x + 1      x mínimo: -5      x máximo: 5
+    Recta con pendiente 2 e intercepto 1.
+
+20. f(x): 1/(x^2-1)    x mínimo: -3      x máximo: 3
+    Dos discontinuidades en x=-1 y x=1; comprobar que los huecos queden separados.
+
+
+B. SUPERFICIES 3D — 21 a 35
+----------------------------
+Para cada caso, usa los mismos límites mínimo y máximo para x e y.
+
+21. z=f(x,y): x^2 + y^2                 mínimo: -4   máximo: 4
+    Cuenco parabólico con mínimo en el origen.
+
+22. z=f(x,y): x^2 - y^2                 mínimo: -4   máximo: 4
+    Superficie de silla de montar.
+
+23. z=f(x,y): sin(x)*cos(y)             mínimo: -6   máximo: 6
+    Ondas periódicas en las dos direcciones.
+
+24. z=f(x,y): sin(sqrt(x^2+y^2))        mínimo: -8   máximo: 8
+    Ondas circulares concéntricas.
+
+25. z=f(x,y): exp(-(x^2+y^2))           mínimo: -3   máximo: 3
+    Campana radial con máximo 1 en el origen.
+
+26. z=f(x,y): x*y                      mínimo: -5   máximo: 5
+    Silla plana con cambio de signo por cuadrantes.
+
+27. z=f(x,y): sqrt(x^2+y^2)             mínimo: -5   máximo: 5
+    Cono circular con vértice en el origen.
+
+28. z=f(x,y): x^2+y^2-4                mínimo: -4   máximo: 4
+    Cuenco desplazado verticalmente.
+
+29. z=f(x,y): sin(x+y)                  mínimo: -6   máximo: 6
+    Franjas diagonales periódicas.
+
+30. z=f(x,y): cos(x)*cos(y)             mínimo: -6   máximo: 6
+    Patrón periódico con máximos y mínimos repetidos.
+
+31. z=f(x,y): 1/(x^2+y^2+1)             mínimo: -5   máximo: 5
+    Superficie suave, positiva y acotada.
+
+32. z=f(x,y): x^2*y                    mínimo: -3   máximo: 3
+    Superficie con simetría parcial y regiones positivas/negativas.
+
+33. z=f(x,y): (x^2+y^2)/4              mínimo: -5   máximo: 5
+    Cuenco más ancho que el caso 21.
+
+34. z=f(x,y): sin(x)*sin(y)             mínimo: -6   máximo: 6
+    Patrón periódico con simetría por ejes.
+
+35. z=f(x,y): exp(-x^2)*cos(y)          mínimo: -4   máximo: 4
+    Oscilación en y cuya amplitud disminuye al alejarse de x=0.
+
+
+C. INTERVALOS, DOMINIO Y VALIDACIÓN — 36 a 40
+---------------------------------------------
+
+36. 2D: f(x)=sqrt(x); intervalo x=[-10,10].
+    Comprobar que valores no reales se representen como huecos y no bloqueen la gráfica.
+
+37. 2D: f(x)=1/x; intervalo x=[-1,1].
+    Comprobar salto/discontinuidad y probar zoom alrededor de x=0.
+
+38. 3D: z=sqrt(9-x^2-y^2); rango común [-4,4].
+    Solo el disco x^2+y^2<=9 tiene valores reales; observar los huecos exteriores.
+
+39. 2D: f(x)=x^2; intervalo mínimo=3, máximo=-3.
+    Esperado: mensaje de error por intervalo invertido.
+
+40. 2D: f(x)=__import__('os').system('echo no'); intervalo [-2,2].
+    Esperado: rechazo de sintaxis; la expresión no debe ejecutarse.
+
+
+REGISTRO DE OBSERVACIONES
+-------------------------
+Caso | Correcta | Zoom/desplazamiento | Observación
+_____|__________|_____________________|____________

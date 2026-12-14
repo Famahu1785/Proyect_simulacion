@@ -1,4 +1,5 @@
 import streamlit as st
+from database import almacen
 
 
 def cambiar_pagina(pagina):
@@ -41,7 +42,7 @@ def mostrar_inicio():
             </div>
 
             <div class="hero-descripcion">
-                Tu tutor inteligente de matemáticas,
+                Tu tutor matemático local para
                 simulación y computación numérica.
                 <br>
                 Aprende, practica, resuelve y visualiza.
@@ -97,6 +98,16 @@ def mostrar_inicio():
             "y modelos matemáticos interactivos.",
             "Visualizador 2D y 3D"
         )
+
+    st.divider()
+
+    recientes=almacen.listar_historial(5)
+    st.subheader("Actividad reciente")
+    if recientes:
+        for item in recientes[:3]:
+            st.caption(f"{item['fecha']} · {item['metodo']} · {item['consulta'][:65]}")
+    else:
+        st.caption("Tus ejercicios resueltos aparecerán aquí.")
 
     st.divider()
 

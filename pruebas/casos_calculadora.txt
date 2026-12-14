@@ -1,0 +1,272 @@
+NUMLAB — CASOS PARA PROBAR LA CALCULADORA
+=========================================
+
+Instrucciones
+-------------
+Abre «Calculadora numérica» y usa la pestaña indicada. Ejecuta un caso cada
+vez, llenando los controles visibles. Las expresiones se escriben sin «=» en
+el campo Expresión; para resolver ecuaciones, la igualdad se pone en el campo
+«Igual a». Los datos de puntos se copian literalmente, una pareja x,y por línea.
+
+No pegues los encabezados ni las notas: copia solo los valores de los campos.
+
+
+A. MATEMÁTICAS GENERALES — 1 a 18
+----------------------------------
+
+01. Operación: Evaluar expresión
+    Expresión: sin(pi/2) + sqrt(16)
+    Esperado: 5
+
+02. Operación: Evaluar expresión
+    Expresión: (3^4 - 5^2) / 14
+    Esperado: 4
+
+03. Operación: Resolver ecuación
+    Expresión: x^2 - 9
+    Igual a: 0
+    Esperado: raíces -3 y 3.
+
+04. Operación: Resolver ecuación
+    Expresión: x^2 - 5*x + 6
+    Igual a: 0
+    Esperado: raíces 2 y 3.
+
+05. Operación: Resolver ecuación
+    Expresión: exp(x) - 4
+    Igual a: 0
+    Esperado: x = ln(4).
+
+06. Operación: Derivar
+    Expresión: x^3 - 4*x + 1
+    Esperado: 3*x^2 - 4
+
+07. Operación: Derivar
+    Expresión: sin(x) + exp(x)
+    Esperado: cos(x) + exp(x)
+
+08. Operación: Recta tangente
+    Expresión: x^2
+    Punto de tangencia: 2
+    Esperado: y = 4*x - 4.
+
+09. Operación: Puntos críticos y clasificación
+    Expresión: x^2 - 4*x + 1
+    Esperado: mínimo local en x=2.
+
+10. Operación: Puntos críticos y clasificación
+    Expresión: x^3 - 3*x
+    Esperado: máximo local en x=-1 y mínimo local en x=1.
+
+11. Operación: Integral indefinida
+    Expresión: 3*x^2 + 2*x
+    Esperado: x^3 + x^2 (la constante de integración puede no mostrarse).
+
+12. Operación: Integral indefinida
+    Expresión: cos(x)
+    Esperado: sin(x).
+
+13. Operación: Integral definida
+    Expresión: x
+    Límite inferior: 0
+    Límite superior: 2
+    Esperado: 2 y gráfica del área firmada.
+
+14. Operación: Integral definida
+    Expresión: x^2
+    Límite inferior: 0
+    Límite superior: 3
+    Esperado: 9.
+
+15. Operación: Límite
+    Expresión: sin(x)/x
+    x tiende a: 0
+    Dirección: Ambos lados
+    Esperado: 1.
+
+16. Operación: Factorizar
+    Expresión: x^2 - 5*x + 6
+    Esperado: (x-2)*(x-3), equivalente algebraico.
+
+17. Operación: Simplificar
+    Expresión: (x^2 - 1)/(x - 1)
+    Esperado: x + 1 (la simplificación algebraica no conserva el punto excluido x=1).
+
+18. Operación: Serie de Taylor
+    Expresión: exp(x)
+    Centro: 0
+    Grado: 5
+    Esperado: 1 + x + x^2/2 + x^3/6 + x^4/24 + x^5/120.
+
+
+B. MÉTODOS NUMÉRICOS — 19 a 42
+-------------------------------
+
+19. Método: Bisección
+    f(x): x^2 - 2
+    a: 1   b: 2   Tolerancia: 1e-6   Máximo de iteraciones: 100
+    Esperado: raíz ≈ 1.41421356; convergencia y tabla.
+
+20. Método: Bisección
+    f(x): x^3 + 4*x^2 - 10
+    a: 1   b: 2   Tolerancia: 1e-6   Máximo de iteraciones: 100
+    Esperado: raíz ≈ 1.365230; el intervalo debe tener cambio de signo.
+
+21. Método: Bisección — control de intervalo inválido
+    f(x): x^2 + 1
+    a: -1   b: 1   Tolerancia: 1e-6   Máximo de iteraciones: 50
+    Esperado: aviso de que no hay cambio de signo; no debe afirmar convergencia.
+
+22. Método: Falsa posición
+    f(x): x^2 - 2
+    a: 1   b: 2   Tolerancia: 1e-6   Máximo de iteraciones: 100
+    Esperado: raíz aproximada ≈ 1.41421356.
+
+23. Método: Newton-Raphson
+    f(x): x^2 - 2
+    Valor inicial x₀: 1.5   Tolerancia: 1e-8   Máximo de iteraciones: 100
+    Esperado: raíz ≈ 1.41421356.
+
+24. Método: Newton-Raphson
+    f(x): x^3 - x - 2
+    Valor inicial x₀: 1.5   Tolerancia: 1e-8   Máximo de iteraciones: 100
+    Esperado: raíz ≈ 1.5213797.
+
+25. Método: Secante
+    f(x): x^2 - 2
+    x₀: 1   x₁: 2   Tolerancia: 1e-8   Máximo de iteraciones: 100
+    Esperado: raíz ≈ 1.41421356.
+
+26. Método: Taylor/Maclaurin
+    f(x): exp(x)
+    Centro: 0   Grado: 5   Evaluar en: 1
+    Esperado: polinomio de Maclaurin y aproximación ≈ 2.71667.
+
+27. Método: Taylor/Maclaurin
+    f(x): sin(x)
+    Centro: 0   Grado: 5   Evaluar en: 0.5
+    Esperado: aproximación ≈ 0.479427.
+
+28. Método: Conversión de bases
+    Entero: 101101   Base origen: 2   Base destino: 10
+    Esperado: 45.
+
+29. Método: Conversión de bases
+    Entero: 255   Base origen: 10   Base destino: 16
+    Esperado: FF o equivalente en mayúsculas/minúsculas.
+
+30. Método: Análisis de error
+    Valor exacto: 2.718281828   Valor aproximado: 2.72
+    Esperado: errores absoluto y relativo finitos; absoluto ≈ 0.001718172.
+
+31. Método: Análisis de error
+    Valor exacto: 0   Valor aproximado: 0.01
+    Esperado: error absoluto 0.01; el error relativo debe manejar el denominador cero con claridad.
+
+32. Método: Redondeo y truncamiento
+    Valor: 3.14159265   Cifras significativas: 4   Modo: redondeo
+    Esperado: 3.142.
+
+33. Método: Redondeo y truncamiento
+    Valor: 3.14159265   Cifras significativas: 4   Modo: truncamiento
+    Esperado: 3.141.
+
+34. Método: Sistema lineal (Gauss con pivoteo)
+    Matriz A:
+    2,1
+    1,3
+    Vector b: 5,6
+    Esperado: x=1.8, y=1.4; residuo pequeño.
+
+35. Método: Sistema lineal (Gauss con pivoteo)
+    Matriz A:
+    0,2
+    1,1
+    Vector b: 4,3
+    Esperado: x=1, y=2; comprueba el pivoteo cuando el primer pivote es cero.
+
+36. Método: Sistema no lineal (Newton)
+    Una ecuación igualada a cero por línea:
+    x^2 + y^2 - 5
+    x - y - 1
+    Aproximación inicial: 2,1   Tolerancia: 1e-8   Máximo de iteraciones: 100
+    Esperado: solución cercana a (2,1).
+
+37. Método: Interpolación de Lagrange
+    Puntos x,y (uno por línea):
+    0,1
+    1,3
+    2,5
+    Esperado: interpolante lineal y=2*x+1 que pasa por los tres datos.
+
+38. Método: Diferencias divididas de Newton
+    Puntos x,y (uno por línea):
+    0,1
+    1,2
+    2,5
+    Esperado: interpolante x^2+1.
+
+39. Método: Ajuste lineal (mínimos cuadrados)
+    Pares x,y (uno por línea):
+    0,1
+    1,3
+    2,5
+    Predecir y para x = 3
+    Esperado: pendiente 2, intercepto 1, predicción 7 y R²≈1.
+
+40. Método: Ajuste lineal (mínimos cuadrados)
+    Pares x,y:
+    1,1.2
+    2,1.9
+    3,3.2
+    4,3.9
+    Predecir y para x = 5
+    Esperado: recta cercana a pendiente 0.95 e intercepto 0.2; inspecciona residuos.
+
+41. Método: Ajuste exponencial
+    Pares x,y:
+    0,2
+    1,4
+    2,8
+    Predecir y para x = 3
+    Esperado: modelo cercano a 2*exp(ln(2)*x), predicción cercana a 16.
+
+42. Método: Ajuste exponencial — datos fuera del dominio
+    Pares x,y:
+    0,1
+    1,0
+    2,4
+    Predecir y para x = 3
+    Esperado: mensaje claro porque la linealización logarítmica requiere y>0.
+
+
+C. PRUEBAS DE ENTRADA INVÁLIDA — 43 a 48
+-----------------------------------------
+
+43. Método: Bisección; f(x): x^2-2; a: 2; b: 1; tolerancia: 1e-6.
+    Esperado: se rechaza porque a debe ser menor que b.
+
+44. Método: Newton-Raphson; f(x): x^2-2; x₀: 0; tolerancia: 1e-8.
+    Esperado: informa el problema si la derivada en la aproximación es cero.
+
+45. Método: Secante; f(x): x^2-2; x₀: 1; x₁: 1; tolerancia: 1e-8.
+    Esperado: error explícito por aproximaciones iguales/denominador nulo.
+
+46. Método: Conversión de bases; entero: 102; base origen: 2; base destino: 10.
+    Esperado: rechaza el dígito 2 para base 2.
+
+47. Método: Sistema lineal (Gauss con pivoteo)
+    Matriz A:
+    1,2
+    2,4
+    Vector b: 3,6
+    Esperado: indica que el sistema es singular o no tiene solución única.
+
+48. Operación: Derivar; Expresión: __import__('os').system('echo no').
+    Esperado: expresión rechazada por el analizador seguro; no debe ejecutarse.
+
+
+REGISTRO
+--------
+Caso | Resultado | Observación
+_____|___________|____________

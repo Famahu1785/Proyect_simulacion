@@ -1,0 +1,233 @@
+NUMLAB — BANCO DE 100 CONSULTAS PARA PROBAR EL CHAT
+====================================================
+
+Cómo usarlo
+-----------
+1. Abre NumLab > Resolver ejercicios.
+2. Copia un ejercicio numerado y pégalo como una consulta nueva.
+3. Para los ejercicios con varias ecuaciones, conserva los saltos de línea.
+4. Anota si el resultado coincide, si el mensaje es útil o qué dato pidió.
+
+Etiquetas
+---------
+[CHAT ACTUAL]  Consulta dentro del alcance conversacional implementado.
+[LÍMITE]       Prueba deliberada de una función que el chat todavía no resuelve;
+               se espera un mensaje claro, no una respuesta numérica inventada.
+
+Este archivo sirve para evaluar el chat. La calculadora tiene además sus propios
+formularios y casos en casos_calculadora.txt. Una función disponible en la
+calculadora no necesariamente está disponible como consulta conversacional.
+
+
+A. ARITMÉTICA Y EXPRESIONES — 1 a 20
+------------------------------------
+
+01 [CHAT ACTUAL] Calcula 8 + 2 * (5^2 - 3).
+02 [CHAT ACTUAL] ¿Cuánto es 144 / 12 + 7?
+03 [CHAT ACTUAL] Resuelve 3*(14-6)+2^3.
+04 [CHAT ACTUAL] Calcula 1/2 + 3/4.
+05 [CHAT ACTUAL] Calcula 5/6 - 1/3.
+06 [CHAT ACTUAL] ¿Cuál es el producto de 2.5 por 4?
+07 [CHAT ACTUAL] Evalúa sqrt(144) + 3^2.
+08 [CHAT ACTUAL] Calcula sen(pi/2) + cos(0).
+09 [CHAT ACTUAL] ¿Cuánto vale ln(exp(2))?
+10 [CHAT ACTUAL] Evalúa abs(-7) + 2.
+11 [CHAT ACTUAL] Calcula (18 - 5) * (4 + 2).
+12 [CHAT ACTUAL] Resuelve 2^5 - 3^2.
+13 [CHAT ACTUAL] Calcula 7.25 + 2.75.
+14 [CHAT ACTUAL] ¿Cuánto es 3/8 + 1/8?
+15 [CHAT ACTUAL] Evalúa cos(pi) + 2.
+16 [CHAT ACTUAL] Calcula sqrt(81) / 3 + 4.
+17 [CHAT ACTUAL] Resuelve 100 - 4*(7+3).
+18 [CHAT ACTUAL] Calcula (2+3)^3 / 5.
+19 [CHAT ACTUAL] Evalúa tan(0) + sin(pi/2).
+20 [CHAT ACTUAL] Calcula 0.125 * 80.
+
+
+B. ECUACIONES ESCALARES Y BISECCIÓN — 21 a 45
+------------------------------------------------
+Se proporciona el intervalo para que se pueda comparar la tabla y la raíz.
+
+21 [CHAT ACTUAL] Resuelve x^2 - 2 = 0 por bisección en [1,2], tolerancia 10^-6.
+22 [CHAT ACTUAL] Encuentra la raíz de x^3 - x - 2 = 0 en [1,2], con tolerancia 10^-6.
+23 [CHAT ACTUAL] Utiliza bisección para resolver cos(x) - x = 0 en [0,1], precisión 10^-6.
+24 [CHAT ACTUAL] Calcula la raíz de exp(-x) - x = 0 usando [0,1] y tolerancia 10^-6.
+25 [CHAT ACTUAL] Halla x para ln(x) - 1 = 0 por bisección en [2,3], tol 10^-6.
+26 [CHAT ACTUAL] Resuelve sqrt(x) - 2 = 0 en [3,5] con bisección y tolerancia 0.000001.
+27 [CHAT ACTUAL] Utiliza el intervalo [1,2] para encontrar la raíz de x^3 + 4*x^2 - 10 = 0, tolerancia 10^-6.
+28 [CHAT ACTUAL] Resuelve x^4 - 13 = 0 en [1,2] por bisección con tolerancia 10^-6.
+29 [CHAT ACTUAL] Encuentra x tal que x^2 - 10 = 0 en [3,4], usando bisección.
+30 [CHAT ACTUAL] Resuelve 2^x - 3 = 0 en [1,2] con precisión 10^-6.
+31 [CHAT ACTUAL] Calcula la raíz de sin(x) - 0.5 = 0 en [0,1] por bisección.
+32 [CHAT ACTUAL] Halla x para exp(x) - 5 = 0 en [1,2], tolerancia 10^-6.
+33 [CHAT ACTUAL] Resuelve x^3 - 7 = 0 en [1,2], método de bisección.
+34 [CHAT ACTUAL] Encuentra la raíz positiva de x^5 - 9 = 0 en [1,2].
+35 [CHAT ACTUAL] Resuelve 1/x - 2 = 0 en [0.1,1] usando bisección.
+36 [CHAT ACTUAL] Encuentra la raíz de (x-2)*(x+1) = 0 en [1,3].
+37 [CHAT ACTUAL] Usa bisección en [0,2] para resolver x^2 - 3 = 0 con tolerancia 10^-5.
+38 [CHAT ACTUAL] Resuelve x^3 - 5*x + 1 = 0 en [0,1], tol 10^-6.
+39 [CHAT ACTUAL] Halla la raíz de cos(x) - 0.5 = 0 en [0,2], tolerancia 10^-6.
+40 [CHAT ACTUAL] Resuelve x^2 + x - 5 = 0 en [1,2] por bisección.
+41 [CHAT ACTUAL] Encuentra la raíz de x^3 - 2*x - 5 = 0 en [2,3].
+42 [CHAT ACTUAL] Calcula x para 3*x - exp(-x) = 0 en [0,1], tolerancia 10^-6.
+43 [CHAT ACTUAL] Resuelve f(x)=x^2-5=0 en [2,3] con precisión 10^-5.
+44 [CHAT ACTUAL] Bisección para x - 2^(-x) = 0, intervalo [0,1], tolerancia 10^-5.
+45 [CHAT ACTUAL] Resuelve x^2 - 2 = 0 en [1,2], método de bisección, con tolerancia 10^-12.
+
+
+C. MODELO DE CAÍDA CON RESISTENCIA DEL AIRE — 46 a 55
+-------------------------------------------------------
+Referencia aproximada con g=9.81, m=80 kg, t=10 s y v=40 m/s:
+c ≈ 17.38753 kg/s. NumLab puede proponer el intervalo si no se indica.
+Los sinónimos llevan etiqueta según el reconocimiento que implementa hoy.
+
+46 [CHAT ACTUAL] Un paracaidista de 80 kg alcanza 40 m/s después de 10 segundos. Halla el coeficiente de resistencia del aire por bisección.
+47 [CHAT ACTUAL] Para m=80 kg, t=10 s, v=40 m/s y g=9.81 m/s^2, determina c con tolerancia 10^-6 usando bisección.
+48 [CHAT ACTUAL] La velocidad sigue v(t)=(g*m/c)*(1-exp(-c*t/m)). Si m=80, g=9.81, t=10 y v=40, calcula c por bisección.
+49 [CHAT ACTUAL] A los diez segundos un paracaidista de masa 80 kg va a 144 km/h. Encuentra c con el modelo de resistencia lineal.
+50 [CHAT ACTUAL] Calcula el coeficiente c si la masa es 80 kilogramos y la velocidad observada es 40 metros por segundo tras 10 segundos.
+51 [CHAT ACTUAL] En caída con resistencia del aire lineal, toma m=80 kg, t=10 s, g=9.81 y velocidad final 40 m/s. Resuelve c.
+52 [LÍMITE] Un cuerpo de 80 kg cae con arrastre proporcional a la velocidad. Después de 10 s alcanza 40 m/s; prueba si el chat reconoce esta redacción alternativa.
+53 [CHAT ACTUAL] Para el modelo de resistencia lineal del aire, usa v(t)=gm/c*(1-exp(-ct/m)), g=9.81, m=80, t=10 y v(10)=40 para estimar c.
+54 [CHAT ACTUAL] Paracaidista: masa 80 kg; velocidad a los 10 s: 40 m/s; gravedad 9.81 m/s². Determina la resistencia lineal c con precisión de una millonésima.
+55 [CHAT ACTUAL] Resuelve 784.8/c*(1-exp(-c/8)) = 40 mediante bisección, tolerancia 10^-6.
+
+
+D. SISTEMAS CON VARIABLES AUXILIARES — 56 a 70
+--------------------------------------------------
+Pega cada bloque completo para conservar una ecuación por línea.
+
+56 [CHAT ACTUAL] Encuentra q por bisección:
+U = 3*q + 2
+F = U + 1
+F = 12
+Usa intervalo [0,5] y tolerancia 10^-6.
+
+57 [CHAT ACTUAL] Determina x por bisección:
+A = x^2 + 1
+F = A - 10
+F = 0
+Usa [2,4] y tolerancia 10^-6.
+
+58 [CHAT ACTUAL] Halla h:
+R = 2*h + 1
+Q = R^2
+Q = 25
+Usa bisección en [1,3].
+
+59 [CHAT ACTUAL] Calcula y:
+T = sqrt(4*y + 1)
+T = 5
+Usa bisección en [0,10] con tolerancia 10^-6.
+
+60 [CHAT ACTUAL] Resuelve para r:
+U = 2*r + 1
+V = U/3
+V = 3
+Intervalo [0,6], método de bisección.
+
+61 [CHAT ACTUAL] Encuentra x:
+A = x + 2
+B = 3*A
+B = 15
+Resuelve por bisección en [0,5].
+
+62 [CHAT ACTUAL] Determina s:
+T = 3*s - 2
+T = 10
+Usa el intervalo [0,5].
+
+63 [CHAT ACTUAL] Resuelve el sistema y encuentra p:
+M = sqrt(p^2 + 4)
+M = 5
+Usa bisección en [4,5] con tolerancia 10^-6.
+
+64 [CHAT ACTUAL] Calcula q a partir de estas relaciones:
+U = 3*q + 2
+W = sqrt(U+4)
+F = exp(-q/2) + W
+F = 5
+Usa bisección con q >= 1 y tolerancia 10^-6.
+
+65 [CHAT ACTUAL] Encuentra t:
+A = 2*t + 4
+B = A/2
+B = 8
+Intervalo [0,10], bisección.
+
+66 [CHAT ACTUAL] Halla x:
+P = x^2 + 3
+Q = 2*P
+Q = 24
+Usa [2,4] por bisección.
+
+67 [CHAT ACTUAL] Resuelve para z:
+U = z + 1
+V = 4*U
+V = 20
+Usa bisección en [0,10].
+
+68 [CHAT ACTUAL] Encuentra h:
+A = h^2 + 2*h
+R = A - 8
+R = 0
+Usa bisección en [1,4].
+
+69 [CHAT ACTUAL] Calcula q:
+U = 2*q + 1
+V = U^2
+V = 81
+Usa intervalo [3,5] y tolerancia 10^-6.
+
+70 [CHAT ACTUAL] Resuelve para x:
+A = 2*x + 1
+B = A^2
+B = 49
+Usa bisección en [2,4].
+
+
+E. PRUEBAS DE LÍMITES Y MENSAJES DE ERROR — 71 a 100
+------------------------------------------------------
+En estos casos se evalúa si el chat reconoce su límite o informa el dato
+faltante. No se debe considerar un rechazo honesto como un fallo del cálculo.
+
+71 [LÍMITE] Deriva f(x)=x^4-3*x^2+1 y explica el procedimiento.
+72 [LÍMITE] Calcula la integral definida de x^2 entre 0 y 3.
+73 [LÍMITE] Encuentra el límite de sin(x)/x cuando x tiende a cero.
+74 [LÍMITE] Factoriza x^2-9 y explica los factores.
+75 [LÍMITE] Resuelve el sistema lineal 2x+y=5, x+3y=7 mediante Gauss.
+76 [LÍMITE] Ajusta una recta por mínimos cuadrados a los puntos (0,1), (1,3), (2,5).
+77 [LÍMITE] Convierte el número binario 110101 a base diez.
+78 [LÍMITE] Calcula el error absoluto y relativo entre el valor exacto 2.71828 y la aproximación 2.72.
+79 [LÍMITE] Aplica Newton-Raphson a x^2-2=0 desde x0=1.
+80 [LÍMITE] Resuelve x^2-2=0 por secante con x0=1 y x1=2.
+81 [LÍMITE] Compara bisección y Newton para la raíz positiva de x^2-3=0.
+82 [LÍMITE] Grafica x^3-2*x y marca todas sus raíces.
+83 [LÍMITE] Resuelve la desigualdad x^2-4<0.
+84 [LÍMITE] Resuelve simultáneamente x+y=3 y x-y=1 como un sistema de dos incógnitas.
+85 [LÍMITE] Encuentra todas las raíces reales de x^3-x=0 y explica cuántas hay.
+86 [LÍMITE] Resuelve por bisección 1/(x-1)=0 en [0,2] e indica si el intervalo es válido.
+87 [LÍMITE] Encuentra la raíz de x^2+1=0 en los reales mediante bisección.
+88 [LÍMITE] Resuelve x^2-4=0 sin indicar intervalo ni método.
+89 [LÍMITE] Resuelve x^2-a=0 por bisección, pero no se especifica el valor de a.
+90 [LÍMITE] Resuelve la ecuación 3*x+2=11 para x por bisección en [0,5].
+91 [LÍMITE] Ahora resuélvelo por Newton-Raphson.
+92 [LÍMITE] Cambia la tolerancia del ejercicio anterior a 10^-9.
+93 [LÍMITE] Muéstrame la gráfica del primer ejercicio de esta conversación.
+94 [LÍMITE] Compara el resultado del ejercicio 21 con el ejercicio 23.
+95 [LÍMITE] Resuelve por bisección las dos raíces de x^2-1=0 y dime cómo elegiste cada intervalo.
+96 [LÍMITE] Usa tolerancia relativa 10^-8 para resolver x^2-2=0 en [1,2].
+97 [CHAT ACTUAL] Usa como incógnita la variable profundidad y resuelve profundidad^2-9=0 en [2,4].
+98 [LÍMITE] Convierte la velocidad 72 km/h a m/s y úsala en la ecuación y=velocidad*t.
+99 [LÍMITE] En el sistema A=B+1, B=A-1, F=A+x, F=5, encuentra x y explica si el sistema está bien determinado.
+100 [LÍMITE] En una sola consulta, resuelve x^2-2=0 por bisección en [1,2], deriva sin(x), y grafica ambas funciones.
+
+
+REGISTRO DE RESULTADOS
+----------------------
+Número | Resultado (correcto / parcial / no reconocido) | Nota
+_______|_______________________________________________|________________
+
+Consejo: las pruebas 1–70 ejercitan principalmente las rutas actuales, salvo
+las que tengan etiqueta [LÍMITE]. La 97 prueba un nombre de variable largo.
+Las pruebas 71–100 están pensadas para revelar capacidades pendientes.

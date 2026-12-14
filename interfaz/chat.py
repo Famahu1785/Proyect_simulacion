@@ -1,6 +1,9 @@
 import math
+import uuid
 import streamlit as st
 import pandas as pd
+import numpy as np
+import plotly.graph_objects as go
 
 from asistente.motor_local import resolver_local
 from interfaz.aritmetica_chat import mostrar_aritmetica
@@ -18,7 +21,18 @@ from asistente.comprension import (
 )
 
 from modelado.graficas_2d import (
-    graficar_biseccion
+    graficar_biseccion,
+    graficar_biseccion_interactiva,
+    graficar_funcion,
+)
+from database import almacen
+from database.conversaciones import (
+    cargar_conversacion,
+    crear_conversacion,
+    guardar_mensaje,
+    guardar_resolucion,
+    listar_conversaciones,
+    ultima_conversacion,
 )
 
 
@@ -28,11 +42,38 @@ from modelado.graficas_2d import (
 
 def inicializar_chat():
 
+    preferencias = almacen.obtener_preferencias()
+    modalidad_predeterminada = preferencias.get("modalidad", "Solución guiada")
+    if modalidad_predeterminada not in ("Respuesta inmediata", "Solución directa", "Solución guiada"):
+        modalidad_predeterminada = "Solución guiada"
+
+    if "conversacion_id" not in st.session_state:
+        conversacion_id=ultima_conversacion() or uuid.uuid4().hex
+        crear_conversacion(conversacion_id)
+        mensajes_guardados,ejercicios_guardados=cargar_conversacion(conversacion_id)
+        st.session_state.conversacion_id=conversacion_id
+        st.session_state.mensajes=[{"role":m["rol"],"content":m["contenido"],"exercise_id":m["ejercicio_id"]} for m in mensajes_guardados]
+        st.session_state.ejercicios_chat={}
+        for exercise_id,exercise in ejercicios_guardados.items():
+            resultado=exercise["resultado"]
+            resultado["chat_id"]=exercise_id
+            resultado["_progreso"]=exercise["progreso"]
+            st.session_state.ejercicios_chat[exercise_id]=resultado
+        if ejercicios_guardados:
+            latest=next(reversed(ejercicios_guardados.values()))
+            st.session_state.ejercicio_actual=latest["resultado"]
+            st.session_state.ejercicio_actual["chat_id"]=latest["id"]
+            st.session_state.modalidad=latest["modalidad"]
+            st.session_state.problema_contextual=latest["resultado"].get("problema")
+            st.session_state._progreso_restaurado=latest["progreso"]
+
     valores = {
         "mensajes": [],
-        "modalidad": "Solución directa",
+        "ejercicios_chat": {},
+        "modalidad": modalidad_predeterminada,
         "motor": "Automático",
         "ejercicio_actual": None,
+        "problema_contextual": None,
         "modalidad_ejercicio": None,
         "pasos": [],
         "id_ejercicio": 0,
@@ -45,7 +86,26 @@ def inicializar_chat():
 
             st.session_state[clave] = valor
 
+    if st.session_state.ejercicio_actual and not st.session_state.pasos:
+        ejercicio=st.session_state.ejercicio_actual
+        st.session_state.modalidad_ejercicio=st.session_state.get("modalidad_ejercicio") or st.session_state.modalidad
+        if ejercicio.get("metodo")=="biseccion":
+            try: st.session_state.pasos=construir_pasos_biseccion(ejercicio["datos"],ejercicio["resultado"])
+            except (KeyError,TypeError,ValueError): pass
+
     inicializar_comprension()
+    progreso=st.session_state.pop("_progreso_restaurado",None)
+    if progreso:
+        st.session_state.paso_actual=max(0,min(int(progreso.get("paso_actual",0)),max(0,len(st.session_state.pasos)-1)))
+        st.session_state.solucion_completa=bool(progreso.get("solucion_completa",False))
+        st.session_state.ejercicio_finalizado=bool(progreso.get("completado",False))
+        st.session_state.respuesta_validada=bool(progreso.get("respuesta_validada",False))
+        st.session_state.conocimiento_previo=progreso.get("conocimiento_previo")
+        st.session_state.explicacion_alternativa=bool(progreso.get("explicacion_alternativa",False))
+        st.session_state.retroalimentacion=progreso.get("retroalimentacion")
+        respuesta=progreso.get("respuesta_actual")
+        if respuesta is not None:
+            st.session_state[f"respuesta_{st.session_state.id_ejercicio}_{st.session_state.paso_actual}"]=respuesta
 
 
 # ==========================================
@@ -55,10 +115,18 @@ def inicializar_chat():
 def nueva_conversacion():
 
     inicializar_chat()
+    _guardar_estado_ejercicio_actual()
 
     st.session_state.mensajes = []
 
+    st.session_state.ejercicios_chat = {}
+    st.session_state.conversacion_id=uuid.uuid4().hex
+    st.session_state.selector_conversacion=st.session_state.conversacion_id
+    crear_conversacion(st.session_state.conversacion_id)
+
     st.session_state.ejercicio_actual = None
+
+    st.session_state.problema_contextual = None
 
     st.session_state.modalidad_ejercicio = None
 
@@ -71,6 +139,44 @@ def nueva_conversacion():
     reiniciar_comprension()
 
 
+def cambiar_conversacion():
+    conversacion_id=st.session_state.get("selector_conversacion")
+    if not conversacion_id or conversacion_id==st.session_state.get("conversacion_id"):
+        return
+    _guardar_estado_ejercicio_actual()
+    crear_conversacion(conversacion_id)
+    mensajes,ejercicios=cargar_conversacion(conversacion_id)
+    st.session_state.conversacion_id=conversacion_id
+    st.session_state.mensajes=[{"role":m["rol"],"content":m["contenido"],"exercise_id":m["ejercicio_id"]} for m in mensajes]
+    st.session_state.ejercicios_chat={}
+    for exercise_id,entry in ejercicios.items():
+        result=entry["resultado"]
+        result["chat_id"]=exercise_id
+        result["_progreso"]=entry["progreso"]
+        st.session_state.ejercicios_chat[exercise_id]=result
+    latest=next(reversed(ejercicios.values()),None) if ejercicios else None
+    st.session_state.ejercicio_actual=latest["resultado"] if latest else None
+    if latest:
+        st.session_state.ejercicio_actual["chat_id"]=latest["id"]
+        st.session_state.modalidad_ejercicio=latest["modalidad"]
+        st.session_state.problema_contextual=latest["resultado"].get("problema")
+        st.session_state.modalidad=latest["modalidad"]
+        try: st.session_state.pasos=construir_pasos_biseccion(latest["resultado"]["datos"],latest["resultado"]["resultado"])
+        except (KeyError,TypeError,ValueError): st.session_state.pasos=[]
+    else:
+        st.session_state.modalidad_ejercicio=None
+        st.session_state.problema_contextual=None
+        st.session_state.pasos=[]
+    st.session_state.id_ejercicio+=1
+    reiniciar_comprension()
+    st.session_state._progreso_restaurado=latest["progreso"] if latest else None
+
+
+def _agregar_mensaje(mensaje):
+    st.session_state.mensajes.append(mensaje)
+    guardar_mensaje(st.session_state.conversacion_id,mensaje["role"],mensaje["content"],mensaje.get("exercise_id"))
+
+
 # ==========================================
 # MOSTRAR SOLUCIÓN COMPLETA
 # ==========================================
@@ -80,6 +186,111 @@ def activar_solucion_completa():
     st.session_state.solucion_completa = True
 
     st.session_state.ejercicio_finalizado = True
+    _guardar_estado_ejercicio_actual()
+
+
+def _registrar_conocimiento_y_guardar(conoce):
+    registrar_conocimiento(conoce)
+    _guardar_estado_ejercicio_actual()
+
+
+def _solicitar_explicacion_y_guardar():
+    solicitar_otra_explicacion()
+    _guardar_estado_ejercicio_actual()
+
+
+def _avanzar_paso_y_guardar(total_pasos):
+    avanzar_paso(total_pasos)
+    _guardar_estado_ejercicio_actual()
+
+
+def _cambiar_a_directa():
+    ejercicio=st.session_state.get("ejercicio_actual") or {}
+    if st.session_state.get("modalidad_ejercicio")=="Solución guiada":
+        ejercicio["_progreso_guiado"]=ejercicio.get("_progreso",{})
+    st.session_state.modalidad_ejercicio="Solución directa"
+    ejercicio["resultado_revelado"]=True
+    st.session_state.solucion_completa=True
+    st.session_state.ejercicio_finalizado=True
+    _guardar_estado_ejercicio_actual()
+
+
+def _cambiar_a_guiada():
+    ejercicio=st.session_state.get("ejercicio_actual") or {}
+    progreso=ejercicio.get("_progreso_guiado")
+    if progreso is None and st.session_state.get("modalidad_ejercicio")=="Solución guiada":
+        progreso=ejercicio.get("_progreso",{})
+    st.session_state.modalidad_ejercicio="Solución guiada"
+    st.session_state.solucion_completa=False
+    reiniciar_comprension()
+    if progreso:
+        st.session_state.paso_actual=max(0,min(int(progreso.get("paso_actual",0)),max(0,len(st.session_state.pasos)-1)))
+        st.session_state.ejercicio_finalizado=bool(progreso.get("completado",False))
+        st.session_state.respuesta_validada=bool(progreso.get("respuesta_validada",False))
+        st.session_state.conocimiento_previo=progreso.get("conocimiento_previo")
+        st.session_state.explicacion_alternativa=bool(progreso.get("explicacion_alternativa",False))
+        st.session_state.retroalimentacion=progreso.get("retroalimentacion")
+        respuesta=progreso.get("respuesta_actual")
+        if respuesta is not None:
+            st.session_state[f"respuesta_{st.session_state.id_ejercicio}_{st.session_state.paso_actual}"]=respuesta
+    _guardar_estado_ejercicio_actual()
+
+
+def _cambiar_a_inmediata():
+    ejercicio=st.session_state.get("ejercicio_actual") or {}
+    if st.session_state.get("modalidad_ejercicio")=="Solución guiada":
+        ejercicio["_progreso_guiado"]=ejercicio.get("_progreso",{})
+    st.session_state.modalidad_ejercicio="Respuesta inmediata"
+    ejercicio["resultado_revelado"]=True
+    st.session_state.solucion_completa=False
+    _guardar_estado_ejercicio_actual()
+
+
+def _guardar_estado_ejercicio_actual():
+    ejercicio=st.session_state.get("ejercicio_actual")
+    if not ejercicio or not ejercicio.get("chat_id"): return
+    progreso={"paso_actual":st.session_state.get("paso_actual",0),
+         "solucion_completa":st.session_state.get("solucion_completa",False),
+         "completado":st.session_state.get("ejercicio_finalizado",False),
+         "respuesta_validada":st.session_state.get("respuesta_validada",False),
+         "conocimiento_previo":st.session_state.get("conocimiento_previo"),
+         "explicacion_alternativa":st.session_state.get("explicacion_alternativa",False),
+         "retroalimentacion":st.session_state.get("retroalimentacion"),
+         "respuesta_actual":st.session_state.get(f"respuesta_{st.session_state.get('id_ejercicio',0)}_{st.session_state.get('paso_actual',0)}"),
+         "modalidad":st.session_state.modalidad_ejercicio,
+         "resultado_revelado":ejercicio.get("resultado_revelado",False)}
+    ejercicio["_progreso"]=progreso
+    guardar_resolucion(st.session_state.conversacion_id,ejercicio["chat_id"],
+        (ejercicio.get("problema") or {}).get("consulta_original","Ejercicio guardado"),
+        st.session_state.modalidad_ejercicio,ejercicio,progreso)
+
+
+def _retomar_ejercicio(ejercicio_id,modalidad):
+    ejercicio=st.session_state.ejercicios_chat.get(ejercicio_id)
+    if not ejercicio: return
+    st.session_state.ejercicio_actual=ejercicio
+    st.session_state.modalidad_ejercicio=modalidad
+    st.session_state.problema_contextual=ejercicio.get("problema") or (ejercicio.get("datos") or {}).get("problema")
+    st.session_state.id_ejercicio+=1
+    st.session_state.solucion_completa=modalidad=="Solución directa"
+    if modalidad in ("Respuesta inmediata","Solución directa"):
+        ejercicio["resultado_revelado"]=True
+    if ejercicio.get("metodo")=="biseccion":
+        st.session_state.pasos=construir_pasos_biseccion(ejercicio["datos"],ejercicio["resultado"])
+    reiniciar_comprension()
+    progreso=(ejercicio.get("_progreso_guiado") or (ejercicio.get("_progreso",{}) if ejercicio.get("_progreso",{}).get("modalidad")=="Solución guiada" else {})) if modalidad=="Solución guiada" else {}
+    st.session_state.paso_actual=max(0,min(int(progreso.get("paso_actual",0)),max(0,len(st.session_state.pasos)-1)))
+    st.session_state.ejercicio_finalizado=bool(progreso.get("completado",False))
+    st.session_state.respuesta_validada=bool(progreso.get("respuesta_validada",False))
+    st.session_state.conocimiento_previo=progreso.get("conocimiento_previo")
+    st.session_state.explicacion_alternativa=bool(progreso.get("explicacion_alternativa",False))
+    st.session_state.retroalimentacion=progreso.get("retroalimentacion")
+    if progreso.get("respuesta_actual") is not None:
+        st.session_state[f"respuesta_{st.session_state.id_ejercicio}_{st.session_state.paso_actual}"]=progreso["respuesta_actual"]
+    st.session_state._progreso_restaurado=None
+    progreso["modalidad"]=modalidad
+    ejercicio["_progreso"]=progreso
+    guardar_resolucion(st.session_state.conversacion_id,ejercicio_id,(ejercicio.get("problema") or {}).get("consulta_original",""),modalidad,ejercicio,progreso)
 
 
 # ==========================================
@@ -89,8 +300,10 @@ def activar_solucion_completa():
 def procesar_consulta(consulta):
 
     inicializar_chat()
+    contexto_previo=st.session_state.get("problema_contextual")
+    _guardar_estado_ejercicio_actual()
 
-    st.session_state.mensajes.append({
+    _agregar_mensaje({
         "role": "user",
         "content": consulta
     })
@@ -111,7 +324,7 @@ def procesar_consulta(consulta):
 
     if st.session_state.motor == "IA":
 
-        st.session_state.mensajes.append({
+        _agregar_mensaje({
             "role": "assistant",
             "content": (
                 "### Motor de inteligencia artificial\n\n"
@@ -127,11 +340,19 @@ def procesar_consulta(consulta):
 
     # Resolver mediante el motor local
 
-    resultado = resolver_local(consulta)
+    resultado = resolver_local(consulta,contexto_previo)
+    almacen.guardar_ejercicio(
+        consulta,
+        resultado.get("metodo") or "consulta local",
+        resultado,
+        exitoso=resultado.get("exito", False)
+    )
 
     if not resultado["exito"]:
+        if resultado.get("problema"):
+            st.session_state.problema_contextual=resultado["problema"]
 
-        st.session_state.mensajes.append({
+        _agregar_mensaje({
             "role": "assistant",
             "content": (
                 "### Interpretación del ejercicio\n\n"
@@ -140,6 +361,14 @@ def procesar_consulta(consulta):
         })
 
         return
+
+    if resultado.get("metodo") == "seguimiento_contextual":
+        st.session_state.problema_contextual=resultado.get("problema",contexto_previo)
+        _agregar_mensaje({"role":"assistant","content":resultado["mensaje"]})
+        return
+
+    if resultado.get("problema"):
+        st.session_state.problema_contextual=resultado["problema"]
 
     # Construir el procedimiento matemático
 
@@ -170,7 +399,7 @@ def procesar_consulta(consulta):
 
     except Exception as error:
 
-        st.session_state.mensajes.append({
+        _agregar_mensaje({
             "role": "assistant",
             "content": (
                 "### Error al construir la solución\n\n"
@@ -182,15 +411,27 @@ def procesar_consulta(consulta):
         return
 
     st.session_state.ejercicio_actual = resultado
+    ejercicio_id=uuid.uuid4().hex
+    resultado["chat_id"]=ejercicio_id
+    resultado["resultado_revelado"]=st.session_state.modalidad in ("Respuesta inmediata","Solución directa")
+    st.session_state.ejercicios_chat[ejercicio_id]=resultado
 
     st.session_state.modalidad_ejercicio = (
         st.session_state.modalidad
     )
 
     st.session_state.pasos = pasos
+    progreso_inicial={
+        "paso_actual":0,"solucion_completa":False,"completado":False,
+        "modalidad":st.session_state.modalidad,
+        "resultado_revelado":resultado["resultado_revelado"]
+    }
+    resultado["_progreso"]=progreso_inicial
+    guardar_resolucion(st.session_state.conversacion_id,ejercicio_id,consulta,st.session_state.modalidad,resultado,progreso_inicial)
 
-    st.session_state.mensajes.append({
+    _agregar_mensaje({
         "role": "assistant",
+        "exercise_id": ejercicio_id,
         "content": (
             "### Ejercicio identificado\n\n"
 
@@ -218,6 +459,27 @@ def mostrar_mensajes():
         with st.chat_message(mensaje["role"]):
 
             st.markdown(mensaje["content"])
+
+            exercise_id=mensaje.get("exercise_id")
+            active=st.session_state.get("ejercicio_actual") or {}
+            if exercise_id and exercise_id!=active.get("chat_id"):
+                previous=st.session_state.get("ejercicios_chat",{}).get(exercise_id)
+                if previous:
+                    if previous.get("metodo")=="aritmetica":
+                        valor=previous["resultado"].get("resultado_decimal",previous["resultado"].get("resultado_exacto"))
+                        st.success(f"Resultado: {valor}")
+                    elif previous.get("metodo")=="biseccion":
+                        variable=(previous.get("problema") or previous.get("datos",{}).get("problema") or {}).get("incognita","x")
+                        st.success(f"Resultado guardado: {variable} ≈ {previous['resultado'].get('raiz')}")
+                    with st.expander("Ver resultado y datos de este ejercicio"):
+                        if previous.get("metodo")=="biseccion":
+                            mostrar_resultado_inmediato(previous)
+                        elif previous.get("metodo")=="aritmetica":
+                            valor=previous["resultado"].get("resultado_decimal",previous["resultado"].get("resultado_exacto"))
+                            st.success(f"Resultado: {valor}")
+                        c1,c2=st.columns(2)
+                        c1.button("Retomar guiado",key=f"resume_guide_{exercise_id}",on_click=_retomar_ejercicio,args=(exercise_id,"Solución guiada"))
+                        c2.button("Ver procedimiento",key=f"resume_direct_{exercise_id}",on_click=_retomar_ejercicio,args=(exercise_id,"Solución directa"))
 
 
 # ==========================================
@@ -825,6 +1087,8 @@ def mostrar_pregunta_guiada(
                         "la pista e inténtalo nuevamente."
                     )
 
+            _guardar_estado_ejercicio_actual()
+
         # Retroalimentación
 
         if st.session_state.retroalimentacion:
@@ -889,6 +1153,11 @@ def mostrar_procedimiento(ejercicio):
             on_click=activar_solucion_completa,
             use_container_width=True
         )
+
+    if modalidad=="Solución directa" and ejercicio.get("chat_id"):
+        st.button("Resolver este ejercicio de forma guiada",key=f"guided_{ejercicio['chat_id']}",on_click=_cambiar_a_guiada)
+    elif modalidad=="Solución guiada" and ejercicio.get("chat_id"):
+        st.button("Ver respuesta inmediata",key=f"immediate_{ejercicio['chat_id']}",on_click=_cambiar_a_inmediata)
 
     # Solución directa completa
 
@@ -965,7 +1234,7 @@ def mostrar_procedimiento(ejercicio):
             st.button(
                 "Sí, ya lo sé",
                 key=f"conoce_{clave}",
-                on_click=registrar_conocimiento,
+                on_click=_registrar_conocimiento_y_guardar,
                 args=(True,),
                 use_container_width=True
             )
@@ -975,7 +1244,7 @@ def mostrar_procedimiento(ejercicio):
             st.button(
                 "No, explícame",
                 key=f"no_conoce_{clave}",
-                on_click=registrar_conocimiento,
+                on_click=_registrar_conocimiento_y_guardar,
                 args=(False,),
                 use_container_width=True
             )
@@ -1089,7 +1358,7 @@ def mostrar_procedimiento(ejercicio):
             key=f"continuar_{clave}",
             type="primary",
             disabled=not puede_avanzar,
-            on_click=avanzar_paso,
+            on_click=_avanzar_paso_y_guardar,
             args=(len(pasos),),
             use_container_width=True
         )
@@ -1099,9 +1368,121 @@ def mostrar_procedimiento(ejercicio):
         st.button(
             "No, necesito otra explicación",
             key=f"otra_explicacion_{clave}",
-            on_click=solicitar_otra_explicacion,
+            on_click=_solicitar_explicacion_y_guardar,
             use_container_width=True
         )
+
+def mostrar_resultado_inmediato(ejercicio,controles=False):
+    """Resumen orientado al resultado, sin pasos pedagógicos bloqueantes."""
+    datos=ejercicio["datos"]
+    resultado=ejercicio["resultado"]
+    problema=ejercicio.get("problema") or datos.get("problema") or {}
+    variable=problema.get("incognita","x")
+    unidad=resultado.get("unidad_raiz")
+    st.subheader("Resultado")
+    valor=f"{resultado['raiz']:.10g}"
+    st.success(f"{variable} ≈ {valor} {unidad or ''}".strip())
+    c1,c2,c3=st.columns(3)
+    c1.metric("Método", "Bisección")
+    c2.metric("Iteraciones",resultado["iteraciones"])
+    c3.metric("Convergencia","Sí" if resultado["convergencia"] else "No")
+    if resultado.get("cota_error") is not None:
+        st.caption(f"Cota de error final: {resultado['cota_error']:.6g}; tolerancia: {resultado['tolerancia']:.6g}.")
+    if ejercicio.get("modelo_contextual"):
+        st.markdown("### Interpretación del problema")
+        st.write(f"**Enunciado:** {problema.get('consulta_original','')}")
+        st.write(f"**Modelo:** {problema.get('ecuacion_original','')}")
+        st.write(f"**Función residual:** {problema.get('funcion_residual','')}")
+        if problema.get("datos"):
+            df=pd.DataFrame([{"Dato":d["nombre"],"Símbolo":d["simbolo"],"Valor":d["valor"],"Unidad":d.get("unidad"),"Origen":d["procedencia"]} for d in problema["datos"].values()])
+            st.dataframe(df,hide_index=True,use_container_width=True)
+        if problema.get("supuestos"):
+            with st.expander("Supuestos y valores predeterminados"):
+                for supuesto in problema["supuestos"]: st.write(f"- {supuesto}")
+        if problema.get("explicacion_intervalo"):
+            with st.expander("Cómo se eligió el intervalo"):
+                st.write(problema["explicacion_intervalo"])
+        verif=resultado.get("verificacion_modelo")
+        if verif:
+            with st.expander("Verificación al sustituir la raíz"):
+                if "velocidad_predicha_m_s" in verif:
+                    st.write(f"Velocidad calculada: {verif['velocidad_predicha_m_s']:.10g} m/s.")
+                    st.write(f"Velocidad observada: {verif['velocidad_objetivo_m_s']:.10g} m/s.")
+                    st.write(f"Residuo de velocidad: {verif['residuo_m_s']:.4g} m/s.")
+                    st.caption(verif.get("nota","Comprobación numérica, no demostración analítica."))
+                else:
+                    st.write(f"Residuo de la ecuación en la aproximación: {verif.get('residuo_en_raiz',float('nan')):.4g}.")
+                    st.caption("Es una comprobación numérica del residuo.")
+    if resultado.get("tabla"):
+        with st.expander("Tabla de iteraciones"):
+            tabla=pd.DataFrame(resultado["tabla"])
+            st.dataframe(tabla,use_container_width=True)
+            result_id=ejercicio.get("chat_id",st.session_state.id_ejercicio)
+            st.download_button("Descargar iteraciones CSV",tabla.to_csv(index=False).encode("utf-8-sig"),"numlab_iteraciones.csv","text/csv",key=f"csv_inmediato_{result_id}")
+    if problema.get("solicitudes") or ejercicio.get("modelo_contextual"):
+        try:
+            a,b=resultado["a_inicial"],resultado["b_inicial"]
+            if resultado.get("tabla"):
+                fig=graficar_biseccion_interactiva(datos["funcion"],resultado)
+            else:
+                fig=graficar_funcion(datos["funcion"],a,b,raiz=resultado["raiz"],titulo="Función residual y raíz aproximada")
+            if variable!="x":
+                fig.update_xaxes(title_text=f"{variable} ({unidad})" if unidad else variable)
+                fig.update_yaxes(title_text="Residuo")
+            st.markdown("### Gráfica de la función residual")
+            st.plotly_chart(fig,use_container_width=True)
+        except Exception as exc:
+            st.info(f"No se pudo generar la gráfica del residual: {exc}")
+    if problema.get("modelo")=="modelo.caida_resistencia_lineal":
+        try:
+            p=problema["datos"]
+            g,m,c=(p[k]["valor"] for k in ("g","m","c"))
+            objetivo=p["v"]["valor"]
+            tmax=p["t"]["valor"]
+            tt=np.linspace(0,tmax*1.5,300)
+            vv=(g*m/c)*(-np.expm1(-c*tt/m))
+            fig=go.Figure()
+            fig.add_trace(go.Scatter(x=tt,y=vv,mode="lines",name="v(t)"))
+            fig.add_trace(go.Scatter(x=[tmax],y=[objetivo],mode="markers",name="Dato observado",marker={"size":11}))
+            fig.update_layout(title="Velocidad del paracaidista según el modelo",xaxis_title="Tiempo (s)",yaxis_title="Velocidad (m/s)")
+            st.plotly_chart(fig,use_container_width=True)
+        except (KeyError,TypeError,ValueError,ZeroDivisionError):
+            pass
+    st.caption("NumLab resolvió el problema con algoritmos locales. La verificación mostrada es numérica.")
+    if controles:
+        col1,col2=st.columns(2)
+        col1.button("Ver procedimiento completo",key=f"direct_{ejercicio.get('chat_id',st.session_state.id_ejercicio)}",on_click=_cambiar_a_directa,use_container_width=True)
+        col2.button("Resolver de forma guiada",key=f"guided_{ejercicio.get('chat_id',st.session_state.id_ejercicio)}",on_click=_cambiar_a_guiada,use_container_width=True)
+
+
+def mostrar_resultado_modelado(ejercicio,inmediato=False):
+    mostrar_resultado_inmediato(ejercicio)
+    if not inmediato:
+        with st.expander("Procedimiento matemático completo",expanded=True):
+            st.markdown("1. Se iguala la predicción del modelo al valor observado.")
+            st.latex(r"v(t)=\frac{gm}{c}\left(1-e^{-ct/m}\right)")
+            problema=ejercicio.get("problema") or ejercicio["datos"].get("problema",{})
+            st.write("2. Se sustituyen los parámetros conocidos y se resta la observación para formar el residuo.")
+            st.write(problema.get("funcion_residual",""))
+            st.write("3. Se verifica el cambio de signo y se aplica bisección; cada iteración reduce a la mitad la longitud del intervalo.")
+            st.latex(r"p_n=\frac{a_n+b_n}{2},\qquad E_n\leq\frac{b_n-a_n}{2}")
+            st.write("4. Se sustituye la aproximación obtenida en el modelo y se compara con la observación.")
+        st.button("Continuar con tutoría guiada",key=f"guided_{ejercicio.get('chat_id',st.session_state.id_ejercicio)}",on_click=_cambiar_a_guiada)
+
+
+def mostrar_resultado_ecuacion(ejercicio,directa=False):
+    mostrar_resultado_inmediato(ejercicio)
+    if directa:
+        problema=ejercicio.get("problema") or ejercicio["datos"].get("problema",{})
+        with st.expander("Construcción de la ecuación y procedimiento",expanded=True):
+            st.write("Ecuaciones reconocidas:",problema.get("ecuacion_original",""))
+            st.write("Residual resuelto:",problema.get("funcion_residual",""))
+            st.write("Intervalo inicial:",problema.get("intervalo"))
+            st.write(problema.get("explicacion_intervalo",""))
+            st.markdown("Bisección conserva el subintervalo con cambio de signo y reduce su longitud a la mitad en cada iteración.")
+            st.latex(r"p_n=\frac{a_n+b_n}{2},\qquad E_n\leq\frac{b_n-a_n}{2}")
+        st.button("Continuar con tutoría guiada",key=f"guided_{ejercicio.get('chat_id',st.session_state.id_ejercicio)}",on_click=_cambiar_a_guiada)
+
 
 
 # ==========================================
@@ -1177,6 +1558,15 @@ def mostrar_chat():
         "ejercicios matemáticos paso a paso."
     )
 
+    conversaciones=listar_conversaciones()
+    if conversaciones:
+        opciones={item["id"]:item["titulo"] for item in conversaciones}
+        if st.session_state.conversacion_id not in opciones:
+            opciones[st.session_state.conversacion_id]="Conversación actual"
+        actual=st.session_state.conversacion_id
+        st.selectbox("Conversación",options=list(opciones),format_func=lambda key:opciones.get(key,key),
+            index=list(opciones).index(actual),key="selector_conversacion",on_change=cambiar_conversacion)
+
     # --------------------------------------
     # CONFIGURACIÓN DE LA MODALIDAD
     # --------------------------------------
@@ -1188,11 +1578,13 @@ def mostrar_chat():
         st.radio(
             "Modalidad de resolución:",
             [
+                "Respuesta inmediata",
                 "Solución directa",
                 "Solución guiada"
             ],
             horizontal=True,
-            key="modalidad"
+            key="modalidad",
+            on_change=lambda: almacen.guardar_preferencia("modalidad", st.session_state.modalidad)
         )
 
     with col2:
@@ -1309,12 +1701,35 @@ def mostrar_chat():
         with st.chat_message("assistant"):
 
             if ejercicio["metodo"] == "biseccion":
-
-                mostrar_procedimiento(ejercicio)
+                inmediato = st.session_state.modalidad_ejercicio == "Respuesta inmediata"
+                physical_model=(ejercicio.get("problema") or {}).get("modelo")=="modelo.caida_resistencia_lineal"
+                if inmediato:
+                    mostrar_resultado_inmediato(ejercicio,controles=True)
+                elif physical_model and st.session_state.modalidad_ejercicio == "Solución directa":
+                    mostrar_resultado_modelado(ejercicio)
+                elif physical_model:
+                    if ejercicio.get("resultado_revelado"):
+                        st.info("La respuesta de este ejercicio ya fue revelada anteriormente. Puedes estudiar el procedimiento guiado sin perder el resultado previo.")
+                        with st.expander("Mostrar resultado ya revelado"):
+                            st.write(ejercicio["resultado"].get("raiz"))
+                    st.info("Interpreté el modelo de resistencia lineal y extraje los datos del enunciado. El procedimiento se mostrará paso a paso; la respuesta final aparece al terminar.")
+                    mostrar_procedimiento(ejercicio)
+                elif st.session_state.modalidad_ejercicio=="Solución directa":
+                    mostrar_resultado_ecuacion(ejercicio,directa=True)
+                else:
+                    if st.session_state.modalidad_ejercicio=="Solución guiada" and ejercicio.get("resultado_revelado"):
+                        st.info("Esta respuesta ya fue revelada. El resultado permanece guardado mientras recorres la tutoría.")
+                        with st.expander("Mostrar resultado ya revelado"):
+                            st.write(ejercicio["resultado"].get("raiz"))
+                    mostrar_procedimiento(ejercicio)
 
             elif ejercicio["metodo"] == "aritmetica":
-
-                mostrar_aritmetica(ejercicio)
+                if st.session_state.modalidad_ejercicio == "Respuesta inmediata":
+                    valor=ejercicio["resultado"].get("resultado_decimal",ejercicio["resultado"].get("resultado_exacto"))
+                    st.success(f"Resultado: {valor}")
+                    st.caption("Calculado localmente. Cambia a solución directa o guiada para ver los pasos.")
+                else:
+                    mostrar_aritmetica(ejercicio)
 
     # --------------------------------------
     # ENTRADA DE CONSULTAS
