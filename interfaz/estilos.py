@@ -99,6 +99,21 @@ def aplicar_estilos():
             color: #A5B4FC;
         }
 
+        :focus-visible {
+            outline: 3px solid #FACC15 !important;
+            outline-offset: 2px !important;
+        }
+
+        @media (max-width: 700px) {
+            .block-container { padding: 1rem 0.8rem; }
+            .hero-titulo { font-size: 32px; }
+            [data-testid="stSidebar"] { min-width: 15rem; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+        }
+
         /* Pie de página */
         .numlab-footer {
             text-align: center;

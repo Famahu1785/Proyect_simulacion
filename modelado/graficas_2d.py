@@ -12,6 +12,9 @@ def graficar_funcion(
     titulo="Representación gráfica"
 ):
 
+    if not np.isfinite([a, b]).all() or a >= b or max(abs(a), abs(b)) > 1_000_000:
+        raise ValueError("El intervalo debe ser finito, creciente y estar entre −1 000 000 y 1 000 000.")
+
     expresion_simbolica, funcion = crear_funcion(expresion)
 
     # Generar valores del eje X
@@ -158,4 +161,35 @@ def graficar_biseccion(
         annotation_position="top left"
     )
 
+    return figura
+
+
+def graficar_biseccion_interactiva(expresion,resultado):
+    """Function plot with a slider that reveals each stored bisection bracket."""
+    tabla=resultado.get("tabla") or []
+    if not tabla:
+        return graficar_biseccion(expresion,resultado)
+    a0,b0=resultado["a_inicial"],resultado["b_inicial"]
+    margen=max((b0-a0)*0.12,1e-8)
+    figura=graficar_funcion(expresion,a0-margen,b0+margen,titulo="Bisección: función e iteración seleccionada")
+    figura.add_vrect(x0=a0,x1=b0,fillcolor="#818CF8",opacity=0.08,line_width=0,annotation_text="Intervalo inicial")
+    primera=tabla[0]
+    figura.add_trace(go.Scatter(x=[primera["p"]],y=[primera["f(p)"]],mode="markers",name="Punto medio",marker={"color":"#22C55E","size":11},hovertemplate="p=%{x:.8g}<br>f(p)=%{y:.5g}<extra></extra>"))
+    figura.add_trace(go.Scatter(x=[primera["a"],primera["b"]],y=[primera["f(a)"],primera["f(b)"]],mode="markers",name="Extremos actuales",marker={"color":"#F59E0B","size":9,"symbol":"diamond"},hovertemplate="x=%{x:.8g}<br>f(x)=%{y:.5g}<extra></extra>"))
+    frames=[]
+    for row in tabla:
+        frames.append(go.Frame(name=str(row["n"]),data=[
+            go.Scatter(x=[row["p"]],y=[row["f(p)"]]),
+            go.Scatter(x=[row["a"],row["b"]],y=[row["f(a)"],row["f(b)"]])
+        ],traces=[1,2],layout=go.Layout(title=f"Bisección · Iteración {row['n']} · intervalo [{row['a']:.6g}, {row['b']:.6g}]")))
+    figura.frames=frames
+    figura.update_layout(title=f"Bisección · Iteración {primera['n']} · intervalo [{primera['a']:.6g}, {primera['b']:.6g}]",sliders=[{
+        "active":0,"currentvalue":{"prefix":"Iteración: "},"steps":[
+            {"label":str(row["n"]),"method":"animate","args":[[str(row["n"])],{"mode":"immediate","frame":{"duration":0,"redraw":True},"transition":{"duration":0}}]}
+            for row in tabla
+        ]
+    }],updatemenus=[{"type":"buttons","showactive":False,"buttons":[
+        {"label":"Reproducir","method":"animate","args":[None,{"frame":{"duration":300,"redraw":True},"fromcurrent":True}]},
+        {"label":"Pausar","method":"animate","args":[[None],{"mode":"immediate","frame":{"duration":0,"redraw":False}}]}
+    ]}])
     return figura

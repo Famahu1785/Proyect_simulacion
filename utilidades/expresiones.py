@@ -4,6 +4,18 @@ import sympy as sp
 
 # Variable matemática principal
 x = sp.Symbol("x", real=True)
+_UNIDAD_ANGULAR = "Radianes"
+
+
+def configurar_unidad_angular(unidad):
+    global _UNIDAD_ANGULAR
+    if unidad not in ("Radianes", "Grados"):
+        raise ValueError("Unidad angular no admitida.")
+    _UNIDAD_ANGULAR = unidad
+
+
+def obtener_unidad_angular():
+    return _UNIDAD_ANGULAR
 
 
 # Funciones matemáticas permitidas
@@ -86,6 +98,8 @@ def interpretar_nodo(nodo):
             return izquierda / derecha
 
         if isinstance(nodo.op, ast.Pow):
+            if derecha.is_number and abs(float(derecha)) > 10000:
+                raise ValueError("El exponente excede el límite de cálculo local.")
             return izquierda ** derecha
 
     # Signos positivos y negativos
@@ -114,8 +128,12 @@ def interpretar_nodo(nodo):
                     )
 
                 argumento = interpretar_nodo(nodo.args[0])
-
-                return FUNCIONES[nombre](argumento)
+                if _UNIDAD_ANGULAR == "Grados" and nombre in ("sin", "sen", "cos", "tan"):
+                    argumento = argumento * sp.pi / 180
+                valor = FUNCIONES[nombre](argumento)
+                if _UNIDAD_ANGULAR == "Grados" and nombre in ("asin", "acos", "atan"):
+                    valor = valor * 180 / sp.pi
+                return valor
 
     raise ValueError(
         "La expresión contiene elementos no permitidos."
@@ -136,7 +154,13 @@ def interpretar_expresion(expresion):
 
         arbol = ast.parse(expresion, mode="eval")
 
+        if sum(1 for _ in ast.walk(arbol)) > 200:
+            raise ValueError("La expresión tiene demasiadas operaciones.")
+
         return interpretar_nodo(arbol.body)
+
+    except ValueError:
+        raise
 
     except Exception as error:
 

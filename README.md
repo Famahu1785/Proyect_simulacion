@@ -1,510 +1,114 @@
+# NumLab
 
-# NumLab — Tutor Inteligente de Matemáticas
+NumLab es una aplicación educativa local para estudiar matemáticas y métodos de Simulación y Computación Numérica. Calcula sin conexión, presenta procedimientos y gráficas, mantiene historial y preferencias en SQLite y dispone de una biblioteca de conocimiento consultable. **La IA externa está desactivada**. La interpretación es local y basada en reglas: contempla expresiones escalares, bisección y un modelo de caída con resistencia lineal; no comprende enunciados arbitrarios.
 
-## Información del proyecto
+## Equipo del proyecto
 
-- **Universidad:** Universidad del Valle.
-- **Programa académico:** Ingeniería de Sistemas.
-- **Asignatura:** Simulación y Computación Numérica.
-- **Tipo de trabajo:** Proyecto de desarrollo de software.
-- **Periodo académico:** 2026-2.
-- **Versión actual:** 0.1.0.
-- **Estado:** En desarrollo.
+| N.º | Integrante | Código | Correo electrónico |
+|---:|---|---|---|
+| 1 | Jhoan Fabricio Hurtado Marin | 2024-59-47 | hurtado.jhoan@correounivalle.edu.co |
+| 2 | Juan Stevan Cruz | 202459437 | juan.stevan.cruz@correounivalle.edu.co |
+| 3 | Sebastián Cucalón Astorquiza | 202477344 | sebastian.cucalon@correounivalle.edu.co |
 
-## Integrantes
+## Instalación e inicio rápido en Windows
 
-| Nombre completo | Código estudiantil | Correo electrónico |
-|---|---|---|
-|  |  |  |
-|  |  |  |
-|  |  |  |
-
-## 1. Descripción del proyecto
-
-NumLab es una aplicación desarrollada en Python que busca facilitar el aprendizaje de las matemáticas, la simulación y la computación numérica mediante un asistente interactivo.
-
-El proyecto surge de la necesidad de contar con una herramienta que no solamente permita obtener resultados matemáticos, sino que también ayude al estudiante a comprender los procedimientos, conceptos, fórmulas y métodos utilizados durante la resolución de un ejercicio.
-
-La aplicación está diseñada para trabajar mediante dos motores de resolución: un motor matemático local, que permite realizar cálculos sin conexión a internet, y un motor de inteligencia artificial, cuya integración se realizará en futuras etapas del proyecto.
-
-Además, se busca incorporar representaciones gráficas, modelos matemáticos, ejercicios de práctica y material académico que complementen el proceso de aprendizaje.
-
-## 2. Objetivos
-
-### 2.1. Objetivo general
-
-Desarrollar una aplicación interactiva que facilite el aprendizaje y la resolución de ejercicios matemáticos relacionados con la asignatura de Simulación y Computación Numérica.
-
-### 2.2. Objetivos específicos
-
-- Implementar algoritmos matemáticos y métodos numéricos mediante Python.
-- Facilitar la comprensión de los procedimientos matemáticos mediante explicaciones paso a paso.
-- Implementar modalidades de aprendizaje directo y guiado.
-- Permitir la resolución de ejercicios sin depender permanentemente de una conexión a internet.
-- Generar tablas, gráficas y representaciones de funciones matemáticas.
-- Incorporar herramientas de inteligencia artificial como apoyo al aprendizaje.
-- Permitir el uso de material académico proporcionado por el estudiante.
-
-## 3. Modalidades de aprendizaje
-
-### 3.1. Solución directa
-
-Esta modalidad permite al estudiante visualizar el desarrollo matemático de un ejercicio, incluyendo:
-
-- Identificación de los datos.
-- Explicación de los conceptos utilizados.
-- Origen de las fórmulas.
-- Desarrollo matemático paso a paso.
-- Verificación de comprensión.
-- Tablas y gráficas cuando correspondan.
-- Resultado final.
-
-El estudiante también puede solicitar la visualización del procedimiento completo.
-
-### 3.2. Solución guiada
-
-Esta modalidad busca que el estudiante participe activamente en la resolución del ejercicio mediante:
-
-- Preguntas sobre conocimientos previos.
-- Preguntas orientadoras.
-- Pistas matemáticas.
-- Validación de respuestas numéricas.
-- Retroalimentación.
-- Explicaciones alternativas.
-- Verificación de comprensión antes de continuar.
-
-El objetivo es acompañar al estudiante durante el procedimiento sin revelar anticipadamente el resultado final.
-
-## 4. Arquitectura de funcionamiento
-
-NumLab se plantea como una aplicación híbrida que combina herramientas matemáticas locales con inteligencia artificial.
-
-### 4.1. Motor matemático local
-
-El motor local se encarga de ejecutar los algoritmos implementados en Python.
-
-Sus principales características son:
-
-- Funcionamiento sin conexión a internet.
-- Interpretación de expresiones matemáticas.
-- Resolución de operaciones aritméticas.
-- Aplicación de métodos numéricos.
-- Generación de procedimientos matemáticos.
-- Construcción de tablas de resultados.
-- Generación de gráficas interactivas.
-
-### 4.2. Motor de inteligencia artificial
-
-Este motor se encuentra pendiente de implementación.
-
-Su objetivo será complementar el motor local mediante la interpretación de problemas complejos, consultas conceptuales, explicaciones personalizadas y acompañamiento adaptativo.
-
-La conexión a internet será necesaria únicamente para las funcionalidades que dependan de servicios externos de inteligencia artificial.
-
-## 5. Avance actual del proyecto
-
-### 5.1. Interfaz gráfica
-
-- [x] Diseño de la pantalla principal.
-- [x] Menú lateral de navegación.
-- [x] Navegación entre las diferentes secciones.
-- [x] Botones para regresar al inicio.
-- [x] Diseño visual mediante estilos personalizados.
-- [x] Interfaz conversacional.
-- [x] Selección de modalidades de aprendizaje.
-- [x] Selección del motor de resolución.
-
-### 5.2. Motor matemático local
-
-- [x] Interpretación de expresiones matemáticas.
-- [x] Interpretación básica de enunciados.
-- [x] Implementación del método de bisección.
-- [x] Implementación de operaciones aritméticas.
-- [x] Generación de procedimientos matemáticos mediante árboles de sintaxis abstracta (AST).
-- [x] Validación básica de entradas.
-- [x] Manejo de errores matemáticos.
-- [x] Generación de resultados exactos y aproximaciones decimales.
-
-### 5.3. Sistema de aprendizaje
-
-- [x] Implementación inicial de la solución directa.
-- [x] Implementación inicial de la solución guiada.
-- [x] Verificación de conocimientos previos.
-- [x] Validación de respuestas numéricas.
-- [x] Explicaciones organizadas mediante subtítulos.
-- [x] Explicaciones alternativas preprogramadas.
-- [x] Conservación de los pasos del ejercicio actual.
-- [x] Visualización de la solución completa.
-
-### 5.4. Representaciones matemáticas
-
-- [x] Generación de gráficas bidimensionales.
-- [x] Representación de funciones matemáticas.
-- [x] Visualización de raíces aproximadas.
-- [x] Generación de tablas de iteraciones.
-- [x] Exportación de tablas en formato CSV.
-- [ ] Visualizador matemático independiente.
-- [ ] Representaciones pedagógicas específicas.
-- [ ] Modelado tridimensional.
-
-### 5.5. Operaciones matemáticas disponibles
-
-| Operación | Estado |
-|---|---|
-| Suma | Implementada |
-| Resta | Implementada |
-| Multiplicación | Implementada |
-| División | Implementada |
-| Fracciones | Implementada |
-| Potencias | Implementada |
-| Raíces cuadradas | Implementada |
-| Valor absoluto | Implementada |
-| Operaciones combinadas | Implementada |
-| Funciones trigonométricas básicas | Implementada |
-| Logaritmos naturales | Implementada |
-| Función exponencial | Implementada |
-
-## 6. Métodos numéricos
-
-| Método | Estado |
-|---|---|
-| Método de bisección | Implementado |
-| Método de Newton-Raphson | Pendiente |
-| Método de la secante | Pendiente |
-| Método de falsa posición | Pendiente |
-| Polinomios de Taylor y Maclaurin | Pendiente |
-| Conversión entre sistemas numéricos | Pendiente |
-| Análisis del error | Pendiente |
-| Aritmética computacional | Pendiente |
-| Interpolación de Lagrange | Pendiente |
-| Diferencias divididas de Newton | Pendiente |
-| Sistemas de ecuaciones no lineales | Pendiente |
-| Ajuste de curvas | Pendiente |
-
-## 7. Funcionalidades pendientes
-
-Para las siguientes etapas del proyecto se plantea implementar:
-
-- [ ] Derivadas e integrales.
-- [ ] Límites y ecuaciones algebraicas.
-- [ ] Nuevos métodos numéricos.
-- [ ] Calculadora matemática independiente.
-- [ ] Visualizador interactivo 2D y 3D.
-- [ ] Generación de ejercicios de práctica.
-- [ ] Sistema funcional de repaso.
-- [ ] Historial de conversaciones.
-- [ ] Lectura e interpretación de documentos PDF.
-- [ ] Integración con inteligencia artificial.
-- [ ] Aprendizaje adaptativo avanzado.
-- [ ] Resolución de problemas contextualizados de ingeniería.
-- [ ] Captura y carga de imágenes de ejercicios.
-- [ ] Interpretación de ecuaciones mediante imágenes.
-- [ ] Empaquetado como aplicación de escritorio.
-- [ ] Documentación técnica y manual de usuario.
-
-## 8. Tecnologías utilizadas
-
-| Tecnología | Función dentro del proyecto |
-|---|---|
-| Python 3.12 | Lenguaje principal de programación |
-| Streamlit | Desarrollo de la interfaz gráfica |
-| SymPy | Cálculo matemático simbólico |
-| NumPy | Operaciones y cálculos numéricos |
-| Pandas | Manejo de tablas y resultados |
-| Plotly | Generación de gráficas interactivas |
-| Matplotlib | Visualizaciones matemáticas previstas |
-| PyMuPDF | Procesamiento de documentos PDF previsto |
-| Python-dotenv | Configuración de variables de entorno |
-| Pytest | Pruebas unitarias y de integración |
-| Git | Control de versiones |
-| GitHub | Alojamiento y trabajo colaborativo |
-| Visual Studio Code | Entorno de desarrollo recomendado |
-
-## 9. Estructura del proyecto
-
-```text
-Proyect_simulacion/
-│
-├── .streamlit/
-│   └── config.toml
-│
-├── asistente/
-│   ├── __init__.py
-│   ├── comprension.py
-│   ├── interpretador.py
-│   ├── modelo.py
-│   ├── motor_local.py
-│   ├── prompts.py
-│   └── resolucion.py
-│
-├── interfaz/
-│   ├── __init__.py
-│   ├── aritmetica_chat.py
-│   ├── chat.py
-│   ├── estilos.py
-│   └── inicio.py
-│
-├── matematicas/
-│   ├── __init__.py
-│   └── aritmetica.py
-│
-├── metodos/
-│   ├── __init__.py
-│   └── biseccion.py
-│
-├── modelado/
-│   ├── __init__.py
-│   └── graficas_2d.py
-│
-├── utilidades/
-│   ├── __init__.py
-│   └── expresiones.py
-│
-├── pruebas/
-│   ├── test_aritmetica.py
-│   ├── test_biseccion.py
-│   └── test_motor_local.py
-│
-├── assets/
-├── documentacion/
-├── material/
-├── repaso/
-│
-├── .gitignore
-├── app.py
-├── README.md
-└── requirements.txt
-```
-
-Algunas carpetas y archivos corresponden a funcionalidades que se desarrollarán en futuras etapas del proyecto.
-
-## 10. Requisitos de instalación
-
-Antes de ejecutar el proyecto se recomienda tener instalados:
-
-- Python 3.12.
-- Git.
-- Visual Studio Code o cualquier editor compatible con Python.
-- Un navegador web actualizado.
-- Conexión a internet para descargar el repositorio y realizar la instalación inicial de dependencias.
-
-Una vez instaladas las dependencias, las funcionalidades del motor matemático local no requieren conexión a internet.
-
-## 11. Instalación del proyecto
-
-### 11.1. Clonar el repositorio
-
-```bash
-git clone https://github.com/Famahu1785/Proyect_simulacion.git
-```
-
-### 11.2. Ingresar al proyecto
-
-```bash
-cd Proyect_simulacion
-```
-
-### 11.3. Verificar la instalación de Python
-
-```bash
-python --version
-```
-
-La versión utilizada durante el desarrollo es Python 3.12.10.
-
-### 11.4. Crear el entorno virtual
-
-```bash
-python -m venv .venv
-```
-
-### 11.5. Activar el entorno virtual
-
-En Windows mediante PowerShell:
+Requiere Python 3.12. Ejecuta la instalación desde la carpeta `Proyect_simulacion` (dentro de `Proyect`):
 
 ```powershell
-.\.venv\Scripts\Activate.ps1
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\iniciar_numlab.bat
 ```
 
-Si PowerShell bloquea la ejecución del script, se puede habilitar temporalmente para la sesión actual:
+Para iniciar desde la carpeta superior `Proyect`, usa esta ruta:
 
 ```powershell
-Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+.\Proyect_simulacion\.venv\Scripts\python.exe -m streamlit run .\Proyect_simulacion\app.py
 ```
 
-Después se ejecuta nuevamente el comando de activación.
+El error `python.exe no se reconoce` al ejecutar `.\.venv...` desde `Proyect` ocurre porque el entorno virtual está dentro de `Proyect_simulacion`. Usa el comando anterior, o cambia primero a esa carpeta con `cd .\Proyect_simulacion` y ejecuta el comando corto.
 
-En Linux o macOS:
+Si PowerShell ya está dentro de `Proyect_simulacion`, el comando corto es:
 
-```bash
-source .venv/bin/activate
+```powershell
+.\.venv\Scripts\python.exe -m streamlit run app.py
 ```
 
-### 11.6. Actualizar pip
+Streamlit escucha en `127.0.0.1:8501`; durante el uso normal no se necesita internet. La descarga inicial de paquetes sí requiere acceso a un índice de paquetes. Telemetría de uso desactivada en `.streamlit/config.toml`.
 
-```bash
-python -m pip install --upgrade pip
-```
+## Funcionalidades disponibles
 
-### 11.7. Instalar las dependencias
+- **Asistente:** operaciones aritméticas, ecuaciones escalares y sistemas de definiciones auxiliares por bisección. Puede reducir sistemas escritos como una ecuación por línea, por ejemplo `U = 3*q + 2`, `W = sqrt(U+4)`, `F = exp(-q/2)+W`, `F = 5`; también identifica ciclos y restricciones simples de dominio. Incluye un modelo de caída con resistencia lineal, respuesta inmediata, directa y guiada. La interpretación es local y basada en reglas.
+- **Conversaciones:** guarda mensajes, ejercicios, resultados y estado pedagógico en SQLite; permite cambiar entre conversaciones guardadas y retomar un resultado en otra modalidad sin borrar el original.
+- **Biblioteca matemática:** búsqueda local por texto de conceptos, métodos, teoremas y modelos iniciales. El modelo contextual consulta esta biblioteca; sus registros orientan la selección, mientras los valores se calculan con algoritmos Python.
+- **Calculadora simbólica:** evaluación, ecuaciones escalares, derivadas, integrales indefinidas/definidas, límites laterales y al infinito, factorización, simplificación y series de Taylor. SymPy puede no exponer pasos pedagógicos completos; en esos casos NumLab muestra el resultado simbólico y declara esa limitación.
+- **Métodos numéricos:** bisección, Newton-Raphson, secante, falsa posición, Taylor/Maclaurin, interpolación de Lagrange, diferencias divididas, ajuste lineal por mínimos cuadrados, ajuste exponencial linealizado, conversión de bases, análisis de error, redondeo/truncamiento y sistema lineal por Gauss con pivoteo.
+- **Ajuste lineal:** presenta ecuaciones normales, sumatorias, pasos de eliminación de Gauss, residuos y R². Contrasta con `numpy.linalg.lstsq`, que es más estable numéricamente.
+- **Ajuste exponencial:** ajusta `y=a·e^(bx)` mediante `ln(y)=ln(a)+bx`; exige y positivas. El criterio minimiza residuos en escala logarítmica.
+- **Visualización:** funciones 2D, superficies `z=f(x,y)` y gráfica de bisección con deslizador por iteración, extremos del intervalo y punto medio; Plotly permite zoom y desplazamiento.
+- **Repaso:** genera ejercicios paramétricos en 11 familias: aritmética, raíces, Taylor, bases, error, interpolación, sistema lineal, ajuste lineal, derivadas e integrales. Registra los intentos y ofrece modalidad guiada o directa.
+- **Material:** guarda PDF/TXT localmente, permite leer PDF con PyMuPDF y buscar texto extraíble con referencia de página. No hace OCR ni búsqueda semántica.
+- **Historial y ajustes:** SQLite persistente para historial, preferencias e intentos; búsqueda, filtro, borrado individual, confirmación al limpiar y exportación CSV. Temas oscuro/claro/alto contraste, acento, texto y fórmula configurables, unidad angular, tolerancia, iteraciones, modalidad y reducción de animaciones. Se puede descargar respaldo SQLite y restaurar las preferencias.
 
-```bash
-python -m pip install -r requirements.txt
-```
+## Sintaxis matemática
 
-### 11.8. Verificar las dependencias
+Usa `^` o `**` para potencias; `pi`, `e`, `sqrt(...)`, `sin`, `sen`, `cos`, `tan`, `asin`, `acos`, `atan`, `ln`, `exp` y `abs`. Los ángulos trigonométricos se interpretan en radianes. La calculadora trabaja con una variable `x`; las superficies usan `x` y `y`. La interpretación se valida con AST controlado; no se ejecutan instrucciones Python del usuario.
 
-```bash
-python -m pip check
-```
+En el asistente puedes probar, por ejemplo: `Paracaidista de 80 kg alcanza 40 m/s después de 10 segundos; calcula c por bisección`, `Resuelve f(x)=x-2^(-x)=0 en [0,1] con tolerancia 10^(-5)`, o un sistema con definiciones auxiliares escritas una por línea y una instrucción explícita de la incógnita. Para otros métodos, utiliza **Calculadora numérica** con sus formularios.
 
-## 12. Ejecución de la aplicación
-
-Desde la carpeta principal del proyecto, con el entorno virtual activo, ejecutar:
-
-```bash
-python -m streamlit run app.py
-```
-
-La aplicación estará disponible normalmente en:
-
-http://localhost:8501
-
-La dirección localhost corresponde a un servidor ejecutado en el propio computador, por lo que no representa una conexión a un servidor externo.
-
-Para detener la aplicación, utilizar:
+## Arquitectura
 
 ```text
-Ctrl + C
+app.py                    navegación Streamlit
+asistente/                interpretación y tutor local
+matematicas/              aritmética simbólica y procedimiento AST
+metodos/                  algoritmos numéricos y registro central
+modelado/                 gráficas 2D/3D
+interfaz/                 páginas y estilos
+database/                 conexión, migraciones, semillas y repositorios SQLite
+material/                 material académico local del usuario
+pruebas/                  pruebas unitarias y de integración
 ```
 
-## 13. Ejecución de pruebas
+Los algoritmos residen en Python; `metodos/registro.py` centraliza la disponibilidad de métodos para ampliar la calculadora.
 
-Para ejecutar todas las pruebas del proyecto:
+## Base de datos local
 
-```bash
-python -m pytest pruebas/ -v
+NumLab crea automáticamente la base SQLite al abrir la aplicación; no hay que ejecutar scripts SQL ni instalar un servidor. Por defecto se guarda en `database/numlab.sqlite3`. La variable de entorno `NUMLAB_DB_PATH` permite elegir otra ubicación. SQLite activa claves foráneas y almacena:
+
+- `ejercicios`: consultas, resultados y estado de resolución.
+- `preferencias`: ajustes de apariencia y cálculo.
+- `ejercicios_practica`: ejercicios generados y sus respuestas de referencia.
+- `intentos_practica`: respuestas registradas y resultado de cada intento.
+- `conocimiento`: conceptos, métodos, teoremas, modelos y reglas con búsqueda de texto completo cuando SQLite la admite.
+- `conversaciones`, `mensajes_chat`, `resoluciones_chat`: chats, mensajes y resultados con su modalidad y progreso local.
+
+Las migraciones SQL están en `database/migrations/` y el contenido inicial en `database/seeds/`. La semilla actual contiene cuatro registros: el modelo de resistencia lineal, el concepto de residual, bisección y el teorema del valor intermedio. Para ampliar la biblioteca, agrega registros versionados mediante nuevas semillas/migraciones o usa `database.conocimiento.agregar_conocimiento`; el contenido se trata como datos, nunca como código ejecutable.
+
+Para respaldar los datos, cierra NumLab y copia `database/numlab.sqlite3`. También puedes descargar una copia desde **Ajustes y accesibilidad**. Los PDF y TXT se guardan como archivos en `material/local/`, no dentro de SQLite.
+
+## Datos, privacidad y respaldo
+
+Historial, ajustes y progreso permanecen en el equipo. PDF/TXT se guardan en `material/local/`. Estas carpetas y bases locales no deben agregarse al repositorio. Para una copia completa, cierra la aplicación y copia la base SQLite y `material/local/`. No existe autenticación, llamada a API ni servicio externo.
+
+## Pruebas
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest pruebas/ -q -p no:cacheprovider
 ```
 
-Para ejecutar únicamente las pruebas del método de bisección:
+Las pruebas cubren regresión de aritmética/bisección, enunciados del modelo físico, sistemas con variables auxiliares, ciclos, chats con varios ejercicios, cambio de modalidad, persistencia en SQLite temporal y gráficas por iteración. La cifra se actualiza al ejecutar el comando indicado.
 
-```bash
-python -m pytest pruebas/test_biseccion.py -v
-```
+### Casos manuales para copiar y pegar
 
-Para ejecutar las pruebas de operaciones aritméticas:
+- [100 consultas para el chat](pruebas/ejercicios_chat_100.txt), separadas entre capacidades actuales y pruebas de límites pendientes.
+- [48 casos de la calculadora matemática y numérica](pruebas/casos_calculadora.txt), organizados según los campos de sus formularios.
+- [40 casos del visualizador 2D y 3D](pruebas/casos_visualizador_graficas.txt), con expresiones y rangos para cada gráfica.
 
-```bash
-python -m pytest pruebas/test_aritmetica.py -v
-```
+## Alcance y limitaciones conocidas
 
-Para ejecutar las pruebas de integración del motor local:
+El analizador de sistemas acepta actualmente igualdades simples cuyo miembro izquierdo sea un símbolo y que aparezcan en líneas separadas; resuelve una incógnita escalar mediante bisección. La selección automática de raíces múltiples, los sistemas generales de varias incógnitas, la extracción libre de ecuaciones desde prosa, el cambio conversacional a Newton/secante y la conversión general de unidades todavía no están implementados. Las relaciones auxiliares con ciclos se rechazan explícitamente. La modalidad guiada y la tutoría conversacional no están disponibles para todos los métodos. Tampoco hay IA externa, OCR, lectura semántica de documentos, curvas paramétricas 3D ni importación de datasets CSV. El repaso usa plantillas de 11 familias y aún no tiene un banco completo de ejercicios de ingeniería. Las explicaciones simbólicas de integrales y límites pueden no incluir todas las transformaciones pedagógicas. Las fórmulas del curso se basan en convenciones estándar, no en apuntes particulares del profesor.
 
-```bash
-python -m pytest pruebas/test_motor_local.py -v
-```
+## Desarrollo
 
-### 13.1. Pruebas desarrolladas
-
-| Módulo | Cantidad de pruebas |
-|---|---:|
-| Método de bisección | 7 |
-| Operaciones aritméticas | 20 |
-| Integración del motor local | 10 |
-| **Total** | **37** |
-
-Las primeras 27 pruebas fueron ejecutadas exitosamente. Las pruebas adicionales permiten comprobar la integración entre el interpretador y el motor matemático local.
-
-## 14. Ejemplos de uso
-
-### 14.1. Operaciones combinadas
-
-Consulta:
-
-```text
-Calcula 8 + 2 * (5^2 - 3)
-```
-
-Resultado esperado:
-
-```text
-52
-```
-
-### 14.2. Operaciones con fracciones
-
-Consulta:
-
-```text
-Calcula 1/2 + 3/4
-```
-
-Resultado esperado:
-
-```text
-5/4 = 1.25
-```
-
-### 14.3. Funciones trigonométricas
-
-Consulta:
-
-```text
-Calcula sen(pi/2) + cos(0)
-```
-
-Resultado esperado:
-
-```text
-2
-```
-
-### 14.4. Método de bisección
-
-Consulta:
-
-```text
-Utilice el método de bisección para resolver
-f(x) = x - 2^(-x) = 0 en el intervalo [0,1],
-con tolerancia de 10^(-5).
-```
-
-Resultado esperado:
-
-```text
-Raíz aproximada: 0.6411819458007812
-Iteraciones: 17
-Cota del error: 7.62939453125e-06
-```
-
-## 15. Limitaciones actuales
-
-El proyecto se encuentra en una etapa inicial de desarrollo.
-
-Actualmente, el motor local reconoce expresiones matemáticas y determinados formatos de enunciados. Las explicaciones pedagógicas se encuentran preprogramadas y la validación automática se concentra principalmente en respuestas numéricas.
-
-La interpretación avanzada del lenguaje natural, la inteligencia artificial, el procesamiento de imágenes y los modelos tridimensionales se incorporarán progresivamente.
-
-## 16. Documentación
-
-La documentación técnica, los diagramas, las evidencias de desarrollo y los manuales de usuario se almacenarán en la carpeta:
-
-```text
-documentacion/
-```
-
-Esta carpeta se utilizará conforme avance el desarrollo del proyecto.
-
-## 17. Estado general
-
-Actualmente se cuenta con una primera versión funcional de NumLab, que incluye una interfaz gráfica, un asistente interactivo, un motor matemático local y la implementación inicial de operaciones aritméticas y del método de bisección.
-
-En las siguientes etapas se ampliarán los métodos matemáticos disponibles, las herramientas de visualización y las funcionalidades relacionadas con el aprendizaje asistido por inteligencia artificial.
-
----
-
-**NumLab — Universidad del Valle**
-
-Proyecto académico de Simulación y Computación Numérica.
-
-Ingeniería de Sistemas — 2026-2.
+No hay autenticación ni telemetría. No se ha incluido proveedor IA ni dependencia de fuentes/CDN. Para añadir un método: implementa y valida el algoritmo en `metodos/`, regístralo en `metodos/registro.py`, agrega su formulario en `interfaz/secciones.py` y cubre entradas válidas, inválidas y límites en `pruebas/`.

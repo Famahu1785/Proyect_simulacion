@@ -19,3 +19,8 @@ __pycache__/
 
 # Documentos privados de los estudiantes
 uploads/
+
+# Datos locales de NumLab
+database/*.sqlite3
+database/*.sqlite3-*
+material/local/

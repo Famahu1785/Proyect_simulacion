@@ -3,6 +3,14 @@ import streamlit as st
 from interfaz.estilos import aplicar_estilos
 from interfaz.inicio import mostrar_inicio
 from interfaz.chat import mostrar_chat, nueva_conversacion, inicializar_chat
+from interfaz.secciones import (
+    mostrar_ajustes, mostrar_biblioteca, mostrar_calculadora, mostrar_historial, mostrar_material,
+    mostrar_repaso, mostrar_visualizador,
+)
+from database import almacen
+from database.conocimiento import inicializar_conocimiento
+from database.conversaciones import inicializar_conversaciones
+from utilidades.expresiones import configurar_unidad_angular
 
 
 # ==========================================
@@ -17,6 +25,9 @@ st.set_page_config(
 )
 
 aplicar_estilos()
+almacen.inicializar()
+inicializar_conocimiento()
+inicializar_conversaciones()
 
 
 # ==========================================
@@ -25,6 +36,23 @@ aplicar_estilos()
 
 if "pagina" not in st.session_state:
     st.session_state.pagina = "Inicio"
+
+_preferencias = almacen.obtener_preferencias()
+configurar_unidad_angular(_preferencias.get("unidad_angular", "Radianes"))
+_tema = _preferencias.get("tema", "Oscuro")
+_tamano = {"Pequeño": "14px", "Normal": "16px", "Grande": "18px", "Muy grande": "20px"}.get(_preferencias.get("tamano", "Normal"), "16px")
+_formula = {"Pequeña": "1em", "Normal": "1.2em", "Grande": "1.45em", "Muy grande": "1.7em"}.get(_preferencias.get("formula", "Normal"), "1.2em")
+_acento = {"Índigo": "#818CF8", "Azul": "#38BDF8", "Turquesa": "#2DD4BF"}.get(_preferencias.get("acento", "Índigo"), "#818CF8")
+_espaciado = {"Compacto": "1.35", "Cómodo": "1.6", "Amplio": "1.85"}.get(_preferencias.get("espaciado", "Cómodo"), "1.6")
+st.markdown(f"<style>:root{{--primary-color:{_acento}}} .stMarkdown{{line-height:{_espaciado}}} .katex{{font-size:{_formula}!important}} :focus-visible{{outline:3px solid #FACC15!important;outline-offset:2px!important}}</style>", unsafe_allow_html=True)
+if _tema == "Claro":
+    st.markdown("<style>[data-testid='stAppViewContainer']{background:#f8fafc;color:#0f172a}[data-testid='stSidebar']{background:#e2e8f0} .stMarkdown{font-size:" + _tamano + "}.hero-titulo,.tarjeta-titulo{color:#0f172a!important}.hero-descripcion,.tarjeta-descripcion{color:#334155!important}.tarjeta{background:#fff;border-color:#cbd5e1}</style>", unsafe_allow_html=True)
+elif _tema == "Alto contraste" or _preferencias.get("contraste"):
+    st.markdown("<style>*{color:#fff!important} [data-testid='stAppViewContainer'],[data-testid='stSidebar']{background:#000!important} button{border:2px solid #ff0!important}</style>", unsafe_allow_html=True)
+else:
+    st.markdown(f"<style>.stMarkdown{{font-size:{_tamano}}}</style>", unsafe_allow_html=True)
+if _preferencias.get("reducir_animaciones"):
+    st.markdown("<style>*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}</style>", unsafe_allow_html=True)
 
 
 def cambiar_pagina(pagina):
@@ -49,7 +77,7 @@ with st.sidebar:
         </div>
 
         <div class="numlab-subtitulo">
-            Tutor matemático inteligente
+            Tutor matemático local
         </div>
         """,
         unsafe_allow_html=True
@@ -72,7 +100,9 @@ with st.sidebar:
         "Calculadora numérica": "🧮 Calculadora numérica",
         "Visualizador 2D y 3D": "📊 Visualizador 2D y 3D",
         "Material de apoyo": "📚 Material de apoyo",
-        "Historial": "🕒 Historial"
+        "Biblioteca matemática": "📖 Biblioteca matemática",
+        "Historial": "🕒 Historial",
+        "Ajustes y accesibilidad": "⚙️ Ajustes y accesibilidad",
     }
 
     for pagina, nombre in opciones.items():
@@ -101,7 +131,7 @@ with st.sidebar:
     st.divider()
 
     st.caption("NumLab v0.1.0")
-    st.caption("Proyecto en desarrollo")
+    st.caption("Motor local · IA desactivada")
 
 
 # ==========================================
@@ -134,150 +164,26 @@ elif pagina_actual == "Resolver ejercicios":
 
 
 elif pagina_actual == "Repasar y practicar":
-
-    st.title("🎓 Repasar y practicar")
-
-    st.write("Selecciona el tema que deseas estudiar.")
-
-    temas = [
-        "Polinomios de Taylor",
-        "Sistemas numéricos",
-        "Análisis del error",
-        "Aritmética computacional",
-        "Método de bisección",
-        "Método de Newton-Raphson",
-        "Método de la secante",
-        "Método de falsa posición",
-        "Interpolación de Lagrange",
-        "Diferencias divididas de Newton",
-        "Otros temas matemáticos"
-    ]
-
-    tema = st.selectbox(
-        "Simulación y Computación Numérica",
-        temas
-    )
-
-    if tema == "Otros temas matemáticos":
-
-        st.text_input(
-            "¿Qué tema deseas estudiar?",
-            placeholder="Derivadas, integrales, seno, coseno..."
-        )
-
-    st.radio(
-        "Nivel de dificultad:",
-        ["Básico", "Intermedio", "Avanzado"],
-        horizontal=True
-    )
-
-    st.radio(
-        "Modalidad de aprendizaje:",
-        ["Solución directa", "Solución guiada"],
-        horizontal=True
-    )
-
-    st.slider(
-        "Cantidad de ejercicios:",
-        min_value=1,
-        max_value=10,
-        value=3
-    )
-
-    st.button(
-        "Iniciar repaso",
-        type="primary",
-        disabled=True
-    )
-
-    st.caption("Generador de ejercicios pendiente de implementación.")
+    mostrar_repaso()
 
 
 elif pagina_actual == "Calculadora numérica":
-
-    st.title("🧮 Calculadora numérica")
-
-    st.write(
-        "Herramienta especializada para aplicar "
-        "los métodos numéricos estudiados en clase."
-    )
-
-    st.selectbox(
-        "Selecciona un método:",
-        [
-            "Taylor",
-            "Conversión de bases",
-            "Análisis del error",
-            "Bisección",
-            "Newton-Raphson",
-            "Secante",
-            "Falsa posición",
-            "Lagrange",
-            "Diferencias divididas de Newton"
-        ]
-    )
-
-    st.info("Módulo pendiente de implementación.")
+    mostrar_calculadora()
 
 
 elif pagina_actual == "Visualizador 2D y 3D":
-
-    st.title("📊 Visualizador matemático")
-
-    st.write(
-        "Representa funciones y modelos matemáticos "
-        "mediante gráficas interactivas."
-    )
-
-    st.radio(
-        "Tipo de visualización:",
-        ["Gráfica 2D", "Modelo 3D"],
-        horizontal=True
-    )
-
-    st.info("Motor de visualización pendiente de implementación.")
+    mostrar_visualizador()
 
 
 elif pagina_actual == "Material de apoyo":
+    mostrar_material()
 
-    st.title("📚 Material de apoyo")
-
-    st.write(
-        "Adjunta los documentos académicos de tu profesor "
-        "para utilizarlos durante el aprendizaje."
-    )
-
-    archivos = st.file_uploader(
-        "Selecciona tus documentos",
-        type=["pdf", "txt", "png", "jpg", "jpeg"],
-        accept_multiple_files=True
-    )
-
-    if archivos:
-
-        st.subheader("Archivos seleccionados")
-
-        for archivo in archivos:
-            st.write(f"📄 {archivo.name}")
-
-        st.caption(
-            "Los archivos están cargados en la sesión. "
-            "Su lectura e integración con la IA todavía "
-            "no están implementadas."
-        )
-
-    else:
-
-        st.info("Todavía no has seleccionado documentos.")
+elif pagina_actual == "Biblioteca matemática":
+    mostrar_biblioteca()
 
 
 elif pagina_actual == "Historial":
+    mostrar_historial()
 
-    st.title("🕒 Historial de consultas")
-
-    st.write(
-        "Aquí podrás consultar tus ejercicios, "
-        "repasos y sesiones de aprendizaje anteriores."
-    )
-
-    st.info("Historial pendiente de implementación.")
+elif pagina_actual == "Ajustes y accesibilidad":
+    mostrar_ajustes()

@@ -3,6 +3,13 @@ from asistente.interpretador import interpretar_consulta
 from metodos.biseccion import biseccion
 
 from matematicas.aritmetica import resolver_aritmetica
+from asistente.modelado_fisico import (
+    construir_problema_ecuacion,
+    construir_problema_modelado,
+    responder_seguimiento_contextual,
+)
+from database.almacen import obtener_preferencias
+import sqlite3
 
 
 # ==========================================
@@ -19,9 +26,28 @@ METODOS_DISPONIBLES = {
 # MOTOR MATEMÁTICO LOCAL
 # ==========================================
 
-def resolver_local(consulta):
+def resolver_local(consulta, contexto=None):
 
     try:
+
+        seguimiento=responder_seguimiento_contextual(consulta,contexto)
+        if seguimiento:
+            return {"exito":True,"motor":"Local","metodo":"seguimiento_contextual","mensaje":seguimiento,"problema":contexto}
+
+        try:
+            preferencias=obtener_preferencias()
+        except sqlite3.OperationalError:
+            preferencias={}
+        tolerancia_default=float(preferencias.get("tolerancia",1e-6))
+        contextual=construir_problema_modelado(consulta,contexto,tolerancia_default)
+        if contextual is not None:
+            if "exito" in contextual:
+                return contextual
+            return {"exito":False,"motor":"Local","metodo":"biseccion","mensaje":contextual["mensaje"],"problema":contextual["problema"],"faltantes":contextual.get("faltantes",[])}
+
+        ecuacion=construir_problema_ecuacion(consulta,contexto,tolerancia_default)
+        if ecuacion is not None:
+            return ecuacion
 
         # Interpretar la consulta del estudiante
 
