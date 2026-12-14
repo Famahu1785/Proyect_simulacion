@@ -9,7 +9,7 @@ from typing import Callable
 import numpy as np
 import sympy as sp
 
-from utilidades.expresiones import crear_funcion, interpretar_expresion, normalizar_expresion, FUNCIONES, x
+from utilidades.expresiones import crear_funcion, interpretar_expresion, normalizar_expresion, FUNCIONES, x, validar_continuidad_intervalo
 
 
 def _validar_tolerancia(tol: float, max_iter: int) -> tuple[float, int]:
@@ -47,6 +47,8 @@ def _raiz(expresion, a, b, tol=1e-8, max_iter=1000, metodo="biseccion", x0=None,
             return {"metodo": metodo, "funcion": str(simb), "raiz": raiz, "iteraciones": 0, "convergencia": True, "cota_error": 0.0 if metodo == "biseccion" else None, "error_aproximado": 0.0 if metodo != "biseccion" else None, "tabla": tabla}
         if fa * fb > 0:
             raise ValueError("El intervalo debe encerrar un cambio de signo.")
+        if metodo in ("biseccion", "falsa_posicion"):
+            validar_continuidad_intervalo(simb, a, b)
         anterior = None
         for n in range(1, max_iter + 1):
             p = (a + b) / 2 if metodo == "biseccion" else (a * fb - b * fa) / (fb - fa)
@@ -161,7 +163,7 @@ def ajuste_lineal(datos):
     normal_b = [sum(ys), sum(a*b for a,b in zip(xs,ys))]
     # The displayed pedagogical route solves the normal equations; lstsq on X is the stable check.
     normal_solution = gauss_pivoteo(normal_A, normal_b)
-    return {"intercepto": float(coef[0]), "pendiente": float(coef[1]), "modelo": f"y = {coef[0]:.8g} + {coef[1]:.8g}x", "r2": 1.0 if ss_tot == 0 and ss_res == 0 else (0.0 if ss_tot == 0 else 1 - ss_res / ss_tot), "predicciones": pred.tolist(), "residuo_cuadrado": ss_res, "ecuaciones_normales": normal_A, "terminos_independientes": normal_b, "solucion_ecuaciones_normales": normal_solution["solucion"], "pasos_gauss": normal_solution["pasos"], "tabla_datos":[{"x":v,"y":y,"prediccion":p,"residuo":y-p} for v,y,p in zip(xs,ys,pred)], "sumatorias": {"n":len(xs), "sum_x":sum(xs), "sum_y":sum(ys), "sum_x2":sum(v*v for v in xs), "sum_xy":sum(a*b for a,b in zip(xs,ys)), "residuos":(np.array(ys)-pred).tolist(), "mse": ss_res/len(xs), "rmse": math.sqrt(ss_res/len(xs))}}
+    return {"intercepto": float(coef[0]), "pendiente": float(coef[1]), "modelo": f"y = {coef[0]:.8g} + {coef[1]:.8g}x", "r2": None if ss_tot == 0 else 1 - ss_res / ss_tot, "predicciones": pred.tolist(), "residuo_cuadrado": ss_res, "ecuaciones_normales": normal_A, "terminos_independientes": normal_b, "solucion_ecuaciones_normales": normal_solution["solucion"], "pasos_gauss": normal_solution["pasos"], "tabla_datos":[{"x":v,"y":y,"prediccion":p,"residuo":y-p} for v,y,p in zip(xs,ys,pred)], "sumatorias": {"n":len(xs), "sum_x":sum(xs), "sum_y":sum(ys), "sum_x2":sum(v*v for v in xs), "sum_xy":sum(a*b for a,b in zip(xs,ys)), "residuos":(np.array(ys)-pred).tolist(), "mse": ss_res/len(xs), "rmse": math.sqrt(ss_res/len(xs))}}
 
 
 def ajuste_exponencial(datos):
@@ -175,7 +177,7 @@ def ajuste_exponencial(datos):
     sstot = sum((v-sum(ys)/len(ys))**2 for v in ys)
     log_data = [(v, math.log(y)) for v,y in zip(xs,ys)]
     log_res=[math.log(y)-math.log(p) for y,p in zip(ys,pred)]
-    return {"a": a, "b": b, "r2": 1-ssres/sstot if sstot else 1.0, "r2_log":lineal["r2"], "predicciones": pred, "residuo_cuadrado": ssres, "mse": ssres/len(xs), "rmse":math.sqrt(ssres/len(xs)), "residuo_cuadrado_log":sum(e*e for e in log_res), "modelo": f"{a:.8g}·e^({b:.8g}x)", "tabla_datos":[{"x":v,"y":y,"prediccion":p,"residuo":y-p} for v,y,p in zip(xs,ys,pred)], "tabla_transformada": [{"x":v,"y":y,"ln_y":math.log(y)} for v,y in zip(xs,ys)], "sumatorias_log": lineal["sumatorias"], "pasos_gauss": lineal["pasos_gauss"], "ecuaciones_normales": lineal["ecuaciones_normales"], "terminos_independientes": lineal["terminos_independientes"]}
+    return {"a": a, "b": b, "r2": None if sstot == 0 else 1-ssres/sstot, "r2_log":lineal["r2"], "predicciones": pred, "residuo_cuadrado": ssres, "mse": ssres/len(xs), "rmse":math.sqrt(ssres/len(xs)), "residuo_cuadrado_log":sum(e*e for e in log_res), "modelo": f"{a:.8g}·e^({b:.8g}x)", "tabla_datos":[{"x":v,"y":y,"prediccion":p,"residuo":y-p} for v,y,p in zip(xs,ys,pred)], "tabla_transformada": [{"x":v,"y":y,"ln_y":math.log(y)} for v,y in zip(xs,ys)], "sumatorias_log": lineal["sumatorias"], "pasos_gauss": lineal["pasos_gauss"], "ecuaciones_normales": lineal["ecuaciones_normales"], "terminos_independientes": lineal["terminos_independientes"]}
 
 
 def convertir_base(valor, base_origen, base_destino):

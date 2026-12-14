@@ -182,6 +182,31 @@ def crear_funcion(expresion):
     return expresion_simbolica, funcion
 
 
+def validar_continuidad_intervalo(expresion_simbolica, a, b):
+    """Require a symbolic continuity check before using a bracketing method."""
+    intervalo = sp.Interval(float(a), float(b))
+    try:
+        dominio = sp.calculus.util.continuous_domain(
+            expresion_simbolica, x, intervalo
+        )
+        puntos_excluidos = intervalo - dominio
+    except (NotImplementedError, TypeError, ValueError) as exc:
+        raise ValueError(
+            "No pude comprobar la continuidad de la función en todo el "
+            "intervalo. Bisección requiere un intervalo donde pueda "
+            "justificarse esa condición."
+        ) from exc
+
+    if puntos_excluidos != sp.EmptySet:
+        raise ValueError(
+            "La función no es continua en todo el intervalo "
+            f"[{float(a):g}, {float(b):g}] (hay puntos fuera de su dominio). "
+            "El cambio de signo no basta para garantizar una raíz; elige "
+            "un intervalo continuo."
+        )
+    return True
+
+
 def obtener_latex(expresion):
 
     expresion_simbolica = interpretar_expresion(expresion)

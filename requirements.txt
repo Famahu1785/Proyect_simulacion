@@ -1,9 +1,8 @@
-streamlit
-sympy
-numpy
-pandas
-plotly
-matplotlib
-pymupdf
-python-dotenv
-pytest
+# Runtime and test dependencies verified in Python 3.12 (.venv).
+streamlit==1.68.0
+sympy==1.14.0
+numpy==2.5.5
+pandas==3.1.2
+plotly==7.2.0
+PyMuPDF==2.2
+pytest==9.2.0

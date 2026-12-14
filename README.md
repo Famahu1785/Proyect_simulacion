@@ -1,18 +1,109 @@
-# NumLab
+# NumLab 1.0.0
 
-NumLab es una aplicación educativa local para estudiar matemáticas y métodos de Simulación y Computación Numérica. Calcula sin conexión, presenta procedimientos y gráficas, mantiene historial y preferencias en SQLite y dispone de una biblioteca de conocimiento consultable. **La IA externa está desactivada**. La interpretación es local y basada en reglas: contempla expresiones escalares, bisección y un modelo de caída con resistencia lineal; no comprende enunciados arbitrarios.
+NumLab es una aplicación educativa local para apoyar el aprendizaje de matemáticas y de **Simulación y Computación Numérica**. Reúne un tutor de alcance acotado, una calculadora simbólica, métodos numéricos, práctica, gráficas y almacenamiento local. La aplicación **no usa IA generativa ni servicios externos**: las expresiones se validan y los cálculos se realizan con algoritmos locales.
 
-## Equipo del proyecto
+## Información académica
 
-| N.º | Integrante | Código | Correo electrónico |
+| Campo | Información |
+|---|---|
+| Universidad | Universidad del Valle |
+| Programa | Ingeniería de Sistemas |
+| Asignatura | Simulación y Computación Numérica |
+| Periodo | 2026-2 |
+| Versión | 1.0.0 |
+| Créditos de la asignatura | No indicados en la información del proyecto; confirmar con el programa del curso |
+
+## Equipo
+
+| N.º | Integrante | Código estudiantil | Correo institucional |
 |---:|---|---|---|
 | 1 | Jhoan Fabricio Hurtado Marin | 2024-59-47 | hurtado.jhoan@correounivalle.edu.co |
 | 2 | Juan Stevan Cruz | 202459437 | juan.stevan.cruz@correounivalle.edu.co |
 | 3 | Sebastián Cucalón Astorquiza | 202477344 | sebastian.cucalon@correounivalle.edu.co |
 
-## Instalación e inicio rápido en Windows
+El repositorio no contiene un archivo de licencia ni una distribución documentada de tareas entre integrantes. No se asignan aquí contribuciones individuales ni se declara una licencia que el equipo no haya definido.
 
-Requiere Python 3.12. Ejecuta la instalación desde la carpeta `Proyect_simulacion` (dentro de `Proyect`):
+## Objetivo
+
+Facilitar la resolución y comprensión de ejercicios numéricos mediante algoritmos reproducibles, procedimientos verificables, práctica y visualizaciones interactivas que funcionen localmente.
+
+### Objetivos específicos
+
+- Resolver expresiones y problemas compatibles con el alcance declarado del tutor.
+- Implementar y comparar métodos numéricos usados en el curso.
+- Mostrar datos, fórmulas, iteraciones, errores o residuos y verificaciones pertinentes.
+- Ofrecer ejercicios paramétricos y representaciones 2D y 3D.
+- Conservar conversaciones, preferencias e historial en SQLite local.
+
+## Secciones de la aplicación
+
+| Sección | Uso |
+|---|---|
+| Inicio | Navegación y acceso a las herramientas |
+| Resolver ejercicios | Chat local con respuesta inmediata, solución directa o guiada para los casos admitidos |
+| Repasar y practicar | Ejercicios paramétricos en familias de matemáticas y métodos numéricos |
+| Calculadora numérica | Formularios simbólicos y de métodos numéricos |
+| Visualizador 2D y 3D | Superposición de hasta ocho funciones, superficies y procedimientos disponibles |
+| Material de apoyo | Lectura y búsqueda local en PDF con texto y archivos TXT; sin OCR |
+| Biblioteca matemática | Búsqueda textual de conceptos, métodos, fórmulas, reglas y ejemplos locales |
+| Historial | Búsqueda, filtrado, exportación y borrado del historial local |
+| Ajustes y accesibilidad | Tema, contraste, tamaños, espaciado, animación, ángulos y tolerancias |
+
+## Asistente y calculadora
+
+El chat y la calculadora comparten algoritmos, pero aceptan entradas distintas. El **chat** interpreta una cobertura limitada de expresiones, ecuaciones escalares, bisección, algunos sistemas de definiciones auxiliares y el modelo de caída con resistencia lineal. Puede pedir los datos faltantes que reconoce. No es un intérprete universal de lenguaje natural ni ejecuta todos los métodos solicitados en una conversación.
+
+La **calculadora** dispone de formularios para cálculo simbólico y para los métodos listados abajo. En los problemas numéricos, los formularios permiten especificar parámetros que el chat aún no interpreta con fiabilidad.
+
+| Capacidad | Chat | Calculadora/formulario | Solución guiada |
+|---|---|---|---|
+| Aritmética y expresiones | Sí, en formatos compatibles | Sí | Para operaciones compatibles |
+| Bisección y ecuaciones escalares | Sí, en formatos compatibles | Sí | Sí, para ejercicios compatibles |
+| Modelo de caída con resistencia lineal | Sí, con datos suficientes | Sí, mediante sus entradas disponibles | Procedimiento guiado disponible |
+| Newton, secante y falsa posición | No como flujo contextual verificado | Sí | No para todos los métodos |
+| Taylor, Maclaurin, interpolación y ajustes | No como flujo contextual verificado | Sí | No para todos los métodos |
+| Sistemas lineales y no lineales | No como flujo conversacional general | Sí | No para todos los métodos |
+| Derivadas, integrales, límites y álgebra simbólica | No como lenguaje libre del chat | Sí, con SymPy | El detalle pedagógico puede ser parcial |
+
+### Métodos y herramientas numéricas
+
+El registro central `metodos/registro.py` contiene catorce entradas: bisección, Newton-Raphson, secante, falsa posición, Taylor/Maclaurin, interpolación de Lagrange, diferencias divididas, ajuste lineal por mínimos cuadrados, ajuste exponencial linealizado, conversión de bases, análisis del error, redondeo/truncamiento, Gauss con pivoteo parcial y Newton para sistemas no lineales.
+
+El ajuste lineal muestra las ecuaciones normales, operaciones de Gauss, predicciones y residuos, y se contrasta con `numpy.linalg.lstsq`. El ajuste exponencial usa `ln(y)=ln(a)+b*x`, exige datos `y` positivos y minimiza residuos en escala logarítmica. Las medidas en escala original y transformada se presentan por separado. `R²` no se define cuando la variación total de los datos es cero.
+
+El visualizador 2D acepta varias expresiones, una por línea, y permite ocultar curvas con la leyenda. Los puntos fuera del dominio se dejan como huecos cuando SymPy puede detectarlos; Plotly ofrece zoom, desplazamiento y restablecimiento de vista. También se conservan las superficies 3D y la gráfica iterativa de bisección.
+
+## Arquitectura
+
+```mermaid
+flowchart LR
+    U[Estudiante] --> UI[Interfaz Streamlit]
+    UI --> C[Chat y tutor local]
+    UI --> F[Formularios de cálculo]
+    C --> I[Interpretación segura]
+    I --> M[Métodos y expresiones Python]
+    F --> M
+    M --> G[Gráficas Plotly]
+    UI --> DB[(SQLite local)]
+    C --> DB
+    DB --> K[Biblioteca y persistencia]
+```
+
+| Módulo | Responsabilidad |
+|---|---|
+| `app.py`, `interfaz/` | Navegación, formularios, chat, resultados y accesibilidad |
+| `asistente/` | Interpretación local, problema estructurado y flujo pedagógico |
+| `matematicas/`, `utilidades/` | Cálculo simbólico y análisis de expresiones con AST controlado |
+| `metodos/` | Algoritmos numéricos y registro común |
+| `modelado/` | Gráficas 2D/3D e iteraciones |
+| `database/` | Conexión, migraciones, semillas y repositorios SQLite |
+| `pruebas/` | Pruebas automatizadas y bancos manuales |
+
+Python ofrece bibliotecas matemáticas y permite ejecutar los algoritmos localmente. Streamlit proporciona una interfaz interactiva sin desplegar un servidor propio. SymPy apoya las operaciones simbólicas; NumPy los cálculos numéricos y la comprobación de ajustes; Plotly las gráficas; SQLite conserva datos en un archivo local sin requerir un servicio de base de datos.
+
+## Requisitos e instalación en Windows
+
+Se verificó el proyecto en Python 3.12. Desde la carpeta `Proyect_simulacion`:
 
 ```powershell
 py -3.12 -m venv .venv
@@ -20,95 +111,56 @@ py -3.12 -m venv .venv
 .\iniciar_numlab.bat
 ```
 
-Para iniciar desde la carpeta superior `Proyect`, usa esta ruta:
-
-```powershell
-.\Proyect_simulacion\.venv\Scripts\python.exe -m streamlit run .\Proyect_simulacion\app.py
-```
-
-El error `python.exe no se reconoce` al ejecutar `.\.venv...` desde `Proyect` ocurre porque el entorno virtual está dentro de `Proyect_simulacion`. Usa el comando anterior, o cambia primero a esa carpeta con `cd .\Proyect_simulacion` y ejecuta el comando corto.
-
-Si PowerShell ya está dentro de `Proyect_simulacion`, el comando corto es:
+También puedes ejecutar:
 
 ```powershell
 .\.venv\Scripts\python.exe -m streamlit run app.py
 ```
 
-Streamlit escucha en `127.0.0.1:8501`; durante el uso normal no se necesita internet. La descarga inicial de paquetes sí requiere acceso a un índice de paquetes. Telemetría de uso desactivada en `.streamlit/config.toml`.
+Si PowerShell está en la carpeta superior `Proyect`, usa:
 
-## Funcionalidades disponibles
-
-- **Asistente:** operaciones aritméticas, ecuaciones escalares y sistemas de definiciones auxiliares por bisección. Puede reducir sistemas escritos como una ecuación por línea, por ejemplo `U = 3*q + 2`, `W = sqrt(U+4)`, `F = exp(-q/2)+W`, `F = 5`; también identifica ciclos y restricciones simples de dominio. Incluye un modelo de caída con resistencia lineal, respuesta inmediata, directa y guiada. La interpretación es local y basada en reglas.
-- **Conversaciones:** guarda mensajes, ejercicios, resultados y estado pedagógico en SQLite; permite cambiar entre conversaciones guardadas y retomar un resultado en otra modalidad sin borrar el original.
-- **Biblioteca matemática:** búsqueda local por texto de conceptos, métodos, teoremas y modelos iniciales. El modelo contextual consulta esta biblioteca; sus registros orientan la selección, mientras los valores se calculan con algoritmos Python.
-- **Calculadora simbólica:** evaluación, ecuaciones escalares, derivadas, integrales indefinidas/definidas, límites laterales y al infinito, factorización, simplificación y series de Taylor. SymPy puede no exponer pasos pedagógicos completos; en esos casos NumLab muestra el resultado simbólico y declara esa limitación.
-- **Métodos numéricos:** bisección, Newton-Raphson, secante, falsa posición, Taylor/Maclaurin, interpolación de Lagrange, diferencias divididas, ajuste lineal por mínimos cuadrados, ajuste exponencial linealizado, conversión de bases, análisis de error, redondeo/truncamiento y sistema lineal por Gauss con pivoteo.
-- **Ajuste lineal:** presenta ecuaciones normales, sumatorias, pasos de eliminación de Gauss, residuos y R². Contrasta con `numpy.linalg.lstsq`, que es más estable numéricamente.
-- **Ajuste exponencial:** ajusta `y=a·e^(bx)` mediante `ln(y)=ln(a)+bx`; exige y positivas. El criterio minimiza residuos en escala logarítmica.
-- **Visualización:** funciones 2D, superficies `z=f(x,y)` y gráfica de bisección con deslizador por iteración, extremos del intervalo y punto medio; Plotly permite zoom y desplazamiento.
-- **Repaso:** genera ejercicios paramétricos en 11 familias: aritmética, raíces, Taylor, bases, error, interpolación, sistema lineal, ajuste lineal, derivadas e integrales. Registra los intentos y ofrece modalidad guiada o directa.
-- **Material:** guarda PDF/TXT localmente, permite leer PDF con PyMuPDF y buscar texto extraíble con referencia de página. No hace OCR ni búsqueda semántica.
-- **Historial y ajustes:** SQLite persistente para historial, preferencias e intentos; búsqueda, filtro, borrado individual, confirmación al limpiar y exportación CSV. Temas oscuro/claro/alto contraste, acento, texto y fórmula configurables, unidad angular, tolerancia, iteraciones, modalidad y reducción de animaciones. Se puede descargar respaldo SQLite y restaurar las preferencias.
-
-## Sintaxis matemática
-
-Usa `^` o `**` para potencias; `pi`, `e`, `sqrt(...)`, `sin`, `sen`, `cos`, `tan`, `asin`, `acos`, `atan`, `ln`, `exp` y `abs`. Los ángulos trigonométricos se interpretan en radianes. La calculadora trabaja con una variable `x`; las superficies usan `x` y `y`. La interpretación se valida con AST controlado; no se ejecutan instrucciones Python del usuario.
-
-En el asistente puedes probar, por ejemplo: `Paracaidista de 80 kg alcanza 40 m/s después de 10 segundos; calcula c por bisección`, `Resuelve f(x)=x-2^(-x)=0 en [0,1] con tolerancia 10^(-5)`, o un sistema con definiciones auxiliares escritas una por línea y una instrucción explícita de la incógnita. Para otros métodos, utiliza **Calculadora numérica** con sus formularios.
-
-## Arquitectura
-
-```text
-app.py                    navegación Streamlit
-asistente/                interpretación y tutor local
-matematicas/              aritmética simbólica y procedimiento AST
-metodos/                  algoritmos numéricos y registro central
-modelado/                 gráficas 2D/3D
-interfaz/                 páginas y estilos
-database/                 conexión, migraciones, semillas y repositorios SQLite
-material/                 material académico local del usuario
-pruebas/                  pruebas unitarias y de integración
+```powershell
+.\Proyect_simulacion\.venv\Scripts\python.exe -m streamlit run .\Proyect_simulacion\app.py
 ```
 
-Los algoritmos residen en Python; `metodos/registro.py` centraliza la disponibilidad de métodos para ampliar la calculadora.
+La aplicación escucha en `http://127.0.0.1:8501`. El uso normal no requiere conexión a internet; la instalación inicial de paquetes sí requiere acceso a un índice de paquetes.
 
-## Base de datos local
+## Base de datos y biblioteca matemática
 
-NumLab crea automáticamente la base SQLite al abrir la aplicación; no hay que ejecutar scripts SQL ni instalar un servidor. Por defecto se guarda en `database/numlab.sqlite3`. La variable de entorno `NUMLAB_DB_PATH` permite elegir otra ubicación. SQLite activa claves foráneas y almacena:
+La aplicación inicializa SQLite automáticamente en `database/numlab.sqlite3`; `NUMLAB_DB_PATH` permite configurar otra ruta. Se guardan historial, preferencias, práctica, conversaciones, mensajes, resoluciones y conocimiento. Las claves foráneas están activadas. Las migraciones versionadas se encuentran en `database/migrations/` y la semilla es idempotente.
 
-- `ejercicios`: consultas, resultados y estado de resolución.
-- `preferencias`: ajustes de apariencia y cálculo.
-- `ejercicios_practica`: ejercicios generados y sus respuestas de referencia.
-- `intentos_practica`: respuestas registradas y resultado de cada intento.
-- `conocimiento`: conceptos, métodos, teoremas, modelos y reglas con búsqueda de texto completo cuando SQLite la admite.
-- `conversaciones`, `mensajes_chat`, `resoluciones_chat`: chats, mensajes y resultados con su modalidad y progreso local.
+La semilla versionada contiene **92 registros**: los cuatro iniciales y 88 registros adicionales sobre sistemas de numeración, cifras significativas, errores, métodos de raíces, convergencia, Taylor/Maclaurin, interpolación, mínimos cuadrados, ecuaciones normales, Gauss, residuos y ajustes. El contenido se identifica como síntesis matemática estándar; no se atribuye al profesor ni a apuntes que no estén en el repositorio. `INSERT OR IGNORE` evita duplicar o sobrescribir registros con el mismo identificador.
 
-Las migraciones SQL están en `database/migrations/` y el contenido inicial en `database/seeds/`. La semilla actual contiene cuatro registros: el modelo de resistencia lineal, el concepto de residual, bisección y el teorema del valor intermedio. Para ampliar la biblioteca, agrega registros versionados mediante nuevas semillas/migraciones o usa `database.conocimiento.agregar_conocimiento`; el contenido se trata como datos, nunca como código ejecutable.
-
-Para respaldar los datos, cierra NumLab y copia `database/numlab.sqlite3`. También puedes descargar una copia desde **Ajustes y accesibilidad**. Los PDF y TXT se guardan como archivos en `material/local/`, no dentro de SQLite.
-
-## Datos, privacidad y respaldo
-
-Historial, ajustes y progreso permanecen en el equipo. PDF/TXT se guardan en `material/local/`. Estas carpetas y bases locales no deben agregarse al repositorio. Para una copia completa, cierra la aplicación y copia la base SQLite y `material/local/`. No existe autenticación, llamada a API ni servicio externo.
+Para hacer una copia completa, cierra NumLab y copia `database/numlab.sqlite3` y `material/local/`. La interfaz también permite descargar una copia de la base. Historial, documentos y ajustes no se envían a servicios externos. Las carpetas de datos locales están excluidas del repositorio.
 
 ## Pruebas
 
+Con el entorno virtual activo:
+
 ```powershell
 .\.venv\Scripts\python.exe -m pytest pruebas/ -q -p no:cacheprovider
+.\.venv\Scripts\python.exe -m pip check
 ```
 
-Las pruebas cubren regresión de aritmética/bisección, enunciados del modelo físico, sistemas con variables auxiliares, ciclos, chats con varios ejercicios, cambio de modalidad, persistencia en SQLite temporal y gráficas por iteración. La cifra se actualiza al ejecutar el comando indicado.
+Los archivos de pruebas manuales están en `pruebas/`:
 
-### Casos manuales para copiar y pegar
+- [`ejercicios_chat_100.txt`](pruebas/ejercicios_chat_100.txt): consultas para el asistente y sus límites.
+- [`casos_calculadora.txt`](pruebas/casos_calculadora.txt): casos organizados por formulario.
+- [`casos_visualizador_graficas.txt`](pruebas/casos_visualizador_graficas.txt): funciones, rangos y superficies.
 
-- [100 consultas para el chat](pruebas/ejercicios_chat_100.txt), separadas entre capacidades actuales y pruebas de límites pendientes.
-- [48 casos de la calculadora matemática y numérica](pruebas/casos_calculadora.txt), organizados según los campos de sus formularios.
-- [40 casos del visualizador 2D y 3D](pruebas/casos_visualizador_graficas.txt), con expresiones y rangos para cada gráfica.
+La suite automatizada valida persistencia, métodos, interpretación, cambio de modalidad, múltiples consultas, navegación de las nueve secciones y que el chat no revele un resultado guiado pendiente al iniciar otro ejercicio. También se prueba que bisección rechace intervalos con discontinuidades detectables.
 
-## Alcance y limitaciones conocidas
+Última ejecución de cierre: 81 pruebas aprobadas y `pip check` sin dependencias rotas. Las pruebas manuales de los bancos TXT deben ejecutarse por el equipo antes de la sustentación.
 
-El analizador de sistemas acepta actualmente igualdades simples cuyo miembro izquierdo sea un símbolo y que aparezcan en líneas separadas; resuelve una incógnita escalar mediante bisección. La selección automática de raíces múltiples, los sistemas generales de varias incógnitas, la extracción libre de ecuaciones desde prosa, el cambio conversacional a Newton/secante y la conversión general de unidades todavía no están implementados. Las relaciones auxiliares con ciclos se rechazan explícitamente. La modalidad guiada y la tutoría conversacional no están disponibles para todos los métodos. Tampoco hay IA externa, OCR, lectura semántica de documentos, curvas paramétricas 3D ni importación de datasets CSV. El repaso usa plantillas de 11 familias y aún no tiene un banco completo de ejercicios de ingeniería. Las explicaciones simbólicas de integrales y límites pueden no incluir todas las transformaciones pedagógicas. Las fórmulas del curso se basan en convenciones estándar, no en apuntes particulares del profesor.
+## Privacidad, licencia y alcance
 
-## Desarrollo
+No hay autenticación, telemetría, proveedor de IA, OCR ni sincronización en la nube. Los PDF escaneados sin texto extraíble no se pueden buscar. Las explicaciones de algunas operaciones simbólicas pueden mostrar el resultado sin desarrollar todas las transformaciones. El análisis de ecuaciones auxiliares se limita a casos compatibles con la gramática implementada y una incógnita escalar; los sistemas generales de varias incógnitas se resuelven mediante el formulario correspondiente. El chat no ofrece la cobertura de todos los formularios y la solución guiada no aplica a todos los métodos.
 
-No hay autenticación ni telemetría. No se ha incluido proveedor IA ni dependencia de fuentes/CDN. Para añadir un método: implementa y valida el algoritmo en `metodos/`, regístralo en `metodos/registro.py`, agrega su formulario en `interfaz/secciones.py` y cubre entradas válidas, inválidas y límites en `pruebas/`.
+Una licencia de distribución no está especificada en este repositorio; el equipo debe acordarla antes de redistribuir el proyecto como software con licencia abierta.
+
+## Documentación
+
+- [Arquitectura y decisiones técnicas](documentacion/ARQUITECTURA.md)
+- [Guía para la sustentación y demostración](documentacion/SUSTENTACION.md)
+
+Para agregar un método, implementa y valida el algoritmo en `metodos/`, regístralo en `metodos/registro.py`, incorpora un formulario si corresponde y añade pruebas. Para agregar conocimiento, añade filas idempotentes con identificadores nuevos a la semilla; registra una fuente verificable cuando se utilice material académico específico.

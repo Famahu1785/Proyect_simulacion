@@ -1,4 +1,5 @@
 import streamlit as st
+from version import __version__
 
 from interfaz.estilos import aplicar_estilos
 from interfaz.inicio import mostrar_inicio
@@ -130,7 +131,7 @@ with st.sidebar:
 
     st.divider()
 
-    st.caption("NumLab v0.1.0")
+    st.caption(f"NumLab v{__version__}")
     st.caption("Motor local · IA desactivada")
 
 

@@ -25,6 +25,7 @@ def test_variantes_enunciado_paracaidista(consulta):
     assert resultado["modelo_contextual"]
     assert resultado["resultado"]["raiz"] == pytest.approx(17.387531, abs=1e-5)
     assert resultado["problema"]["intervalo"][0] < resultado["resultado"]["raiz"] < resultado["problema"]["intervalo"][1]
+    assert abs(resultado["resultado"]["verificacion_modelo"]["residuo_m_s"]) < 1e-6
 
 
 def test_notacion_f_x_intervalo_y_tolerancia():
@@ -54,6 +55,14 @@ def test_contexto_recalcula_si_cambia_la_masa():
     assert actualizado["resultado"]["raiz"] != pytest.approx(inicial["resultado"]["raiz"])
 
 
+def test_contexto_recalcula_si_cambia_la_tolerancia():
+    inicial = resolver_local("paracaidista de 80 kg alcanza 40 m/s después de 10 segundos")
+    actualizado = resolver_local("Cambia la tolerancia a 10^-9", inicial["problema"])
+    assert actualizado["exito"]
+    assert actualizado["problema"]["tolerancia"] == pytest.approx(1e-9)
+    assert actualizado["resultado"]["iteraciones"] > inicial["resultado"]["iteraciones"]
+
+
 def test_migracion_y_busqueda_de_conocimiento_son_repetibles(tmp_path, monkeypatch):
     monkeypatch.setenv("NUMLAB_DB_PATH", str(tmp_path / "conocimiento.sqlite"))
     inicializar_conocimiento()
@@ -61,6 +70,12 @@ def test_migracion_y_busqueda_de_conocimiento_son_repetibles(tmp_path, monkeypat
     modelos = buscar_conocimiento("resistencia lineal paracaidista", tipo="modelo")
     assert len(modelos) == 1
     assert modelos[0]["id"] == "modelo.caida_resistencia_lineal"
+    with almacen.conectar() as db:
+        assert db.execute("SELECT COUNT(*) FROM conocimiento").fetchone()[0] == 92
+    inicializar_conocimiento()
+    with almacen.conectar() as db:
+        assert db.execute("SELECT COUNT(*) FROM conocimiento").fetchone()[0] == 92
+    assert any("Maclaurin" in row["titulo"] for row in buscar_conocimiento("Maclaurin seno", limite=20))
 
 
 def test_sistema_hidraulico_con_variables_auxiliares_sin_modelo_registrado():
@@ -78,6 +93,12 @@ Determine la profundidad h mediante bisección con tolerancia 10^-6."""
     assert resultado["exito"]
     assert resultado["problema"]["incognita"] == "h"
     assert resultado["resultado"]["raiz"] == pytest.approx(1.4904569, abs=1e-5)
+
+
+def test_chat_rechaza_intervalo_que_cruza_discontinuidad():
+    resultado=resolver_local("Resuelve f(x)=1/(x-1)=0 en [0,2] por bisección")
+    assert not resultado["exito"]
+    assert "continua" in resultado["mensaje"].lower()
 
 
 def test_sistema_nuevo_sin_registro_y_restriccion_de_dominio():

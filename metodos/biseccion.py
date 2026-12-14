@@ -1,6 +1,6 @@
 import math
 
-from utilidades.expresiones import crear_funcion
+from utilidades.expresiones import crear_funcion, validar_continuidad_intervalo
 
 
 def evaluar_funcion(funcion, valor):
@@ -108,6 +108,8 @@ def biseccion(
             "No existe un cambio de signo "
             "entre los extremos del intervalo."
         )
+
+    validar_continuidad_intervalo(expresion_simbolica, a, b)
 
     # ======================================
     # 5. EJECUTAR EL MÉTODO

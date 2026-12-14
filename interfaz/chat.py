@@ -465,16 +465,24 @@ def mostrar_mensajes():
             if exercise_id and exercise_id!=active.get("chat_id"):
                 previous=st.session_state.get("ejercicios_chat",{}).get(exercise_id)
                 if previous:
-                    if previous.get("metodo")=="aritmetica":
+                    progreso=previous.get("_progreso", {})
+                    resultado_revelado=(
+                        previous.get("resultado_revelado", False)
+                        or progreso.get("resultado_revelado", False)
+                        or progreso.get("completado", False)
+                    )
+                    if resultado_revelado and previous.get("metodo")=="aritmetica":
                         valor=previous["resultado"].get("resultado_decimal",previous["resultado"].get("resultado_exacto"))
                         st.success(f"Resultado: {valor}")
-                    elif previous.get("metodo")=="biseccion":
+                    elif resultado_revelado and previous.get("metodo")=="biseccion":
                         variable=(previous.get("problema") or previous.get("datos",{}).get("problema") or {}).get("incognita","x")
                         st.success(f"Resultado guardado: {variable} ≈ {previous['resultado'].get('raiz')}")
                     with st.expander("Ver resultado y datos de este ejercicio"):
-                        if previous.get("metodo")=="biseccion":
+                        if not resultado_revelado:
+                            st.info("Este ejercicio guiado sigue pendiente. Retómalo para continuar; la respuesta aún no se ha revelado.")
+                        elif previous.get("metodo")=="biseccion":
                             mostrar_resultado_inmediato(previous)
-                        elif previous.get("metodo")=="aritmetica":
+                        elif resultado_revelado and previous.get("metodo")=="aritmetica":
                             valor=previous["resultado"].get("resultado_decimal",previous["resultado"].get("resultado_exacto"))
                             st.success(f"Resultado: {valor}")
                         c1,c2=st.columns(2)
@@ -1661,7 +1669,7 @@ def mostrar_chat():
                 """
                 ### ¡Hola! Soy NumLab.
 
-                Tu tutor inteligente de matemáticas,
+                Una herramienta local para aprender matemáticas,
                 simulación y computación numérica.
 
                 ### Temas disponibles

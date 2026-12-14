@@ -1,7 +1,8 @@
 import numpy as np
 import plotly.graph_objects as go
+import sympy as sp
 
-from utilidades.expresiones import crear_funcion
+from utilidades.expresiones import crear_funcion, x
 
 
 def graficar_funcion(
@@ -42,6 +43,26 @@ def graficar_funcion(
         valores_y,
         np.nan
     )
+
+    # Leave a visible gap at singularities and excluded domain points so a
+    # sampled line does not connect opposite sides of a discontinuity.
+    try:
+        intervalo=sp.Interval(float(a),float(b))
+        dominio=sp.calculus.util.continuous_domain(expresion_simbolica,x,intervalo)
+        excluidos=intervalo-dominio
+        if isinstance(excluidos,sp.FiniteSet):
+            puntos=list(excluidos)
+        elif isinstance(excluidos,sp.Union):
+            puntos=[p for parte in excluidos.args if isinstance(parte,sp.FiniteSet) for p in parte]
+        else:
+            puntos=[]
+        paso=(b-a)/(len(valores_x)-1)
+        for punto in puntos:
+            indice=int(round((float(punto)-a)/paso))
+            if 0<=indice<len(valores_y):
+                valores_y[indice]=np.nan
+    except (NotImplementedError,TypeError,ValueError,OverflowError):
+        pass
 
     figura = go.Figure()
 
@@ -122,6 +143,29 @@ def graficar_funcion(
         gridcolor="#334155"
     )
 
+    return figura
+
+
+def graficar_funciones(expresiones,a=-5,b=5,titulo="Funciones 2D"):
+    """Plot several compatible expressions on one shared Cartesian plane."""
+    expresiones=[str(e).strip() for e in expresiones if str(e).strip()]
+    if not expresiones:
+        raise ValueError("Ingresa al menos una función, una por línea.")
+    if len(expresiones)>8:
+        raise ValueError("Puedes representar hasta ocho funciones a la vez.")
+    figura=go.Figure()
+    for i,expresion in enumerate(expresiones,1):
+        subfig=graficar_funcion(expresion,a,b)
+        trace=subfig.data[0]
+        trace.name=f"f{i}(x) = {trace.name.split('=',1)[-1].strip()}"
+        figura.add_trace(trace)
+    figura.add_hline(y=0,line_color="#94A3B8",line_dash="dash")
+    figura.add_vline(x=0,line_color="#94A3B8",line_dash="dash")
+    figura.update_layout(title=titulo,xaxis_title="x",yaxis_title="f(x)",template="plotly_dark",
+        paper_bgcolor="#0F172A",plot_bgcolor="#0F172A",hovermode="closest",height=500,
+        font={"color":"#F1F5F9"},legend={"orientation":"h"})
+    figura.update_xaxes(gridcolor="#334155")
+    figura.update_yaxes(gridcolor="#334155")
     return figura
 
 

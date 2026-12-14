@@ -61,5 +61,3 @@ def ultima_conversacion():
 def listar_conversaciones(limite=50):
     with conectar() as db:
         return [dict(row) for row in db.execute("SELECT id,titulo,creada,actualizada FROM conversaciones ORDER BY actualizada DESC LIMIT ?",(max(1,min(int(limite),200)),))]
-
-\n

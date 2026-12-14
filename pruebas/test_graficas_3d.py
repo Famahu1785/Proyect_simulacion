@@ -1,7 +1,8 @@
 import pytest
+import numpy as np
 
 from modelado.graficas_3d import graficar_superficie
-from modelado.graficas_2d import graficar_biseccion_interactiva
+from modelado.graficas_2d import graficar_biseccion_interactiva, graficar_funciones
 from metodos.biseccion import biseccion
 
 
@@ -22,3 +23,10 @@ def test_grafica_biseccion_muestra_marco_por_iteracion():
     assert len(fig.frames)==resultado["iteraciones"]
     assert len(fig.layout.sliders[0].steps)==resultado["iteraciones"]
     assert len(fig.data)>=3
+
+
+def test_visualizador_superpone_funciones_y_deja_hueco_en_discontinuidad():
+    fig=graficar_funciones(["sin(x)","cos(x)"],-3,3)
+    assert len(fig.data)==2
+    discontinua=graficar_funciones(["1/(x-1.1)"],0,2)
+    assert any(value is None or not np.isfinite(value) for value in discontinua.data[0].y)

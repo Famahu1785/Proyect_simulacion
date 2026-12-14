@@ -90,7 +90,7 @@ def _tolerancia(query,default=1e-6):
     s=_sin_acentos(normalizar_texto_matematico(query))
     if "millon" in s and ("esima" in s or "precision" in s):
         return 1e-6,"expresión verbal «una millonésima»"
-    m=re.search(r"(?:tolerancia|precision|precisión|epsilon|ε|error\s+maximo|error\s+máximo)\s*(?:de|=|:)?\s*("+_NUM+r")",s,re.I)
+    m=re.search(r"(?:tolerancia|precision|precisión|epsilon|ε|error\s+maximo|error\s+máximo)\s*(?:de|a|=|:)?\s*("+_NUM+r")",s,re.I)
     if not m: return float(default),"preferencia local predeterminada"
     try:
         val=_numero(m.group(1))
@@ -254,6 +254,10 @@ def responder_seguimiento_contextual(consulta,problema):
         return None
     s=_sin_acentos(consulta)
     data=problema.get("datos",{})
+    if re.search(r"\b(?:cambia|cambie|usa|utiliza|ajusta|actualiza|establece|pon)\b.*\b(?:tolerancia|precision|epsilon)\b",s):
+        # Parameter changes are routed back through the solver so the new
+        # result is computed and stored as a distinct exercise.
+        return None
     if re.search(r"de\s+donde.*784\.8|por\s+que.*784\.8",s):
         g,m=data["g"]["valor"],data["m"]["valor"]
         return f"El 784.8 sale del producto g·m={g:g}×{m:g}={g*m:g}. Aparece al sustituir estos dos parámetros en la ecuación del modelo."

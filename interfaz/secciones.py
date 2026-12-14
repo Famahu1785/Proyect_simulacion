@@ -19,7 +19,7 @@ from database import almacen
 from database.conocimiento import buscar_conocimiento
 from metodos.registro import METODOS
 from metodos.numericos import convertir_base
-from modelado.graficas_2d import graficar_funcion
+from modelado.graficas_2d import graficar_funcion, graficar_funciones
 from modelado.graficas_3d import graficar_superficie
 from utilidades.expresiones import interpretar_expresion, x
 from utilidades.expresiones import crear_funcion
@@ -197,6 +197,11 @@ def _mostrar_resultado_metodo(metodo, out):
         for key in ("raiz", "valor_aproximado", "polinomio", "latex", "valor_convertido", "modelo", "pendiente", "intercepto", "a", "b", "r2", "r2_log", "mse", "rmse", "prediccion_y", "residuo_cuadrado", "error_absoluto", "error_relativo", "error_porcentual", "error_aproximado"):
             if key in out:
                 value=out[key]
+                if value is None and key in ("r2", "r2_log"):
+                    st.caption(f"{key.replace('_',' ').upper()}: no definido porque la variación total es cero.")
+                    continue
+                if value is None:
+                    continue
                 if isinstance(value,(float,np.floating)):
                     value=f"{value:.{decimales}f} ({value:.{cifras}g} cifras significativas)"
                 st.write(f"**{key.replace('_',' ').capitalize()}:** {value}")
@@ -279,12 +284,12 @@ def mostrar_visualizador():
     st.title("📊 Visualizador matemático")
     modo=st.radio("Representación",["Función 2D","Superficie 3D"],horizontal=True)
     if modo == "Función 2D":
-        expr=st.text_input("f(x)","sin(x)",key="viz2d")
+        expr=st.text_area("Funciones f(x), una por línea","sin(x)",key="viz2d",help="Se pueden superponer hasta ocho funciones.")
         c1,c2=st.columns(2); a=c1.number_input("x mínimo",value=-10.0); b=c2.number_input("x máximo",value=10.0)
         if st.button("Graficar",key="go2d"):
-            try: st.plotly_chart(graficar_funcion(expr,a,b,titulo="NumLab: función 2D"),use_container_width=True)
+            try: st.plotly_chart(graficar_funciones(expr.splitlines(),a,b,titulo="NumLab: funciones 2D"),use_container_width=True)
             except Exception as exc: st.error(str(exc))
-        st.caption("Puedes usar derivadas, integrales y funciones trigonométricas en la calculadora para estudiar el comportamiento de la curva.")
+        st.caption("La leyenda permite ocultar o mostrar cada función. Plotly ofrece zoom, desplazamiento y restablecimiento de la vista.")
     else:
         expr=st.text_input("z=f(x,y)","sin(sqrt(x^2+y^2))",key="viz3d")
         c1,c2=st.columns(2); a=c1.number_input("Rango x e y mínimo",value=-5.0); b=c2.number_input("Rango x e y máximo",value=5.0)
