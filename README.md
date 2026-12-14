@@ -17,7 +17,7 @@ NumLab es una aplicación educativa local para apoyar el aprendizaje de matemát
 
 | N.º | Integrante | Código estudiantil | Correo institucional |
 |---:|---|---|---|
-| 1 | Jhoan Fabricio Hurtado Marin | 2024-59-47 | hurtado.jhoan@correounivalle.edu.co |
+| 1 | Jhoan Fabricio Hurtado Marin | 202459472 | hurtado.jhoan@correounivalle.edu.co |
 | 2 | Juan Stevan Cruz | 202459437 | juan.stevan.cruz@correounivalle.edu.co |
 | 3 | Sebastián Cucalón Astorquiza | 202477344 | sebastian.cucalon@correounivalle.edu.co |
 
